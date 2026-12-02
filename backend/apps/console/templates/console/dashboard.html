@@ -1,0 +1,13 @@
+{% extends "console/base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="console-grid">
+  <div class="console-card"><h3>Open cases</h3>{% for row in numbers.cases_by_kind %}<p>{{ row.kind }}: {{ row.total }}</p>{% empty %}<p>None</p>{% endfor %}<p>Past SLA: {{ numbers.cases_overdue }}</p></div>
+  <div class="console-card"><h3>Moderation queue</h3><p>{{ numbers.moderation_queue }}</p></div>
+  <div class="console-card"><h3>Verification queue</h3><p>{{ numbers.verification_queue }}</p></div>
+  <div class="console-card"><h3>Pending refunds</h3><p>{{ numbers.pending_refunds }}</p></div>
+  <div class="console-card"><h3>Pending payouts</h3><p>{{ numbers.pending_payouts }}</p></div>
+  <div class="console-card"><h3>Data requests due in 7 days</h3><p>{{ numbers.requests_due_soon }}</p></div>
+  <div class="console-card"><h3>Today</h3><p>Sign-ups: {{ numbers.sign_ups_today }}</p><p>Payments: {{ numbers.payments_today }}</p></div>
+</div>
+{% endblock %}

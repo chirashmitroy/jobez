@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ case.number }}</title>
+<style>
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border: 1px solid #999; padding: 3px; text-align: left; vertical-align: top; }
+h1 { font-size: 15pt; }
+h2 { font-size: 12pt; margin-top: 16px; }
+</style>
+</head>
+<body>
+<h1>Case {{ case.number }}</h1>
+<p>Generated {{ generated_at|date:"d M Y H:i" }} IST</p>
+<table>
+<tr><th>Kind</th><td>{{ case.kind }}</td><th>Status</th><td>{{ case.status }}</td></tr>
+<tr><th>Category</th><td>{{ case.category }}</td><th>Incident date</th><td>{{ case.incident_date }}</td></tr>
+<tr><th>Amount</th><td>{{ case.amount_involved|default:"-" }} {{ case.currency }}</td><th>Cyber cell ack</th><td>{{ case.cybercell_ack_number|default:"-" }}</td></tr>
+<tr><th>Outcome</th><td colspan="3">{{ case.outcome|default:"Not decided" }} {{ case.outcome_reason }}</td></tr>
+</table>
+<h2>Summary</h2>
+<p>{{ case.summary }}</p>
+<h2>Parties</h2>
+<table>
+<tr><th>Profile</th><th>Name</th><th>Email</th><th>Phone</th><th>KYC name</th><th>Standing</th></tr>
+{% for party in snapshot.profiles %}
+<tr><td>{{ party.id }}</td><td>{{ party.name }}</td><td>{{ party.email }}</td><td>{{ party.phone }}</td><td>{{ party.kyc_verified_name }}</td><td>{{ party.standing }}</td></tr>
+{% endfor %}
+</table>
+<h2>Timeline</h2>
+<table>
+<tr><th>Time</th><th>Actor</th><th>Source</th><th>What happened</th></tr>
+{% for item in timeline %}
+<tr><td>{{ item.local_time }}</td><td>{{ item.actor }}</td><td>{{ item.source }}</td><td>{{ item.description }}</td></tr>
+{% endfor %}
+</table>
+</body>
+</html>

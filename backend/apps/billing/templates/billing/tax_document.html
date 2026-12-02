@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+body { font-family: "DejaVu Sans", sans-serif; font-size: 11px; color: #111; }
+h1 { font-size: 18px; margin: 0 0 8px; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { border: 1px solid #999; padding: 6px; text-align: left; }
+.right { text-align: right; }
+</style>
+</head>
+<body>
+<h1>{% if kind == "invoice" %}Tax invoice{% else %}Credit note{% endif %} {{ document.number }}</h1>
+<p><strong>{{ company.name }}</strong><br>{{ company.address }}<br>GSTIN {{ company.gstin }} · State code {{ company.state_code }}</p>
+<p>Date: {{ document.issued_at|date:"d M Y" }}{% if kind != "invoice" %} · Against invoice {{ invoice.number }} · Reason {{ document.reason }}{% endif %}</p>
+<p><strong>Bill to</strong><br>{{ invoice.buyer_legal_name }}<br>{{ invoice.buyer_address }}<br>
+{% if invoice.buyer_gstin %}GSTIN {{ invoice.buyer_gstin }} · {% endif %}Place of supply {{ invoice.place_of_supply }} · {{ invoice.supply_type }}</p>
+<table>
+<tr><th>Description</th><th>SAC</th><th class="right">Taxable value</th></tr>
+{% for line in invoice.lines %}<tr><td>{{ line.description }}</td><td>{{ line.sac }}</td><td class="right">{% if kind == "invoice" %}{{ line.taxable_value }}{% else %}{{ document.taxable_value }}{% endif %}</td></tr>{% endfor %}
+</table>
+<table>
+<tr><td>Taxable value</td><td class="right">₹{{ document.taxable_value }}</td></tr>
+<tr><td>CGST</td><td class="right">₹{{ document.cgst }}</td></tr>
+<tr><td>SGST</td><td class="right">₹{{ document.sgst }}</td></tr>
+<tr><td>IGST</td><td class="right">₹{{ document.igst }}</td></tr>
+<tr><th>Total</th><th class="right">₹{{ document.total }}</th></tr>
+</table>
+</body>
+</html>

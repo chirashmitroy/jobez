@@ -1,0 +1,15 @@
+{% extends "sandbox/base.html" %}
+{% block title %}Payouts{% endblock %}
+{% block content %}
+<h1>Payouts</h1>
+<div class="card"><table>
+<tr><th>Payout</th><th>Amount (paise)</th><th>Reference</th><th>Status</th><th></th></tr>
+{% for payout in payouts %}
+<tr><td><code>{{ payout.payout_id }}</code></td><td>{{ payout.amount }}</td><td>{{ payout.reference }}</td><td>{{ payout.status }}</td>
+<td>{% if payout.status == "processing" %}<form method="post">{% csrf_token %}<input type="hidden" name="payout_id" value="{{ payout.payout_id }}">
+<button class="primary" name="action" value="processed">Mark processed</button>
+<button class="danger" name="action" value="failed">Mark failed</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No payouts yet.</td></tr>{% endfor %}
+</table></div>
+{% include "sandbox/deliveries.html" %}
+{% endblock %}

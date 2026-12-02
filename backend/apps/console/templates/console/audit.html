@@ -1,0 +1,5 @@
+{% extends "console/table.html" %}
+{% block above %}
+<form method="get"><select name="stream">{% for item in streams %}<option value="{{ item }}" {% if item == stream %}selected{% endif %}>{{ item }}</option>{% endfor %}</select> <button type="submit">Show</button></form>
+{% if stream %}<form method="post">{% csrf_token %}<input type="hidden" name="stream" value="{{ stream }}"><button type="submit">Verify chain</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+<div class="card">
+<h2>Webhook deliveries</h2>
+<table>
+<tr><th>Event</th><th>Event id</th><th>Status</th><th>Attempts</th><th>Code</th><th></th></tr>
+{% for delivery in deliveries %}
+<tr><td>{{ delivery.event }}</td><td><code>{{ delivery.event_id }}</code></td><td>{{ delivery.status }}</td><td>{{ delivery.attempts }}</td><td>{{ delivery.response_code|default:"" }}</td>
+<td><form method="post" action="/sandbox/webhooks/{{ delivery.pk }}/replay/">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button>Replay webhook</button></form></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No deliveries yet.</td></tr>{% endfor %}
+</table>
+</div>

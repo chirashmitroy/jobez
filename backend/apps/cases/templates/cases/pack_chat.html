@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat transcript {{ case.number }}</title>
+<style>
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; }
+.message { border-bottom: 1px solid #ccc; padding: 4px 0; }
+.meta { color: #555; font-size: 8pt; }
+</style>
+</head>
+<body>
+<h1>Chat transcript for case {{ case.number }}</h1>
+{% for message in messages %}
+<div class="message">
+<div class="meta">{{ message.at }} · sender {{ message.sender_id }}{% if message.risk_decision %} · {{ message.risk_decision }}{% endif %}{% if message.hidden %} · hidden{% endif %}</div>
+<div>{{ message.body }}</div>
+</div>
+{% empty %}
+<p>No messages between the parties.</p>
+{% endfor %}
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "sandbox/base.html" %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<h1>Orders and payments</h1>
+{% for order in orders %}
+<div class="card">
+<p><code>{{ order.order_id }}</code> · ₹{{ order.amount }} paise · {{ order.status }} · receipt {{ order.receipt }}</p>
+<table>
+{% for payment in order.payments.all %}
+<tr><td><code>{{ payment.payment_id }}</code></td><td>{{ payment.method }}</td><td>{{ payment.status }}</td>
+<td>{% for refund in payment.refunds.all %}refund <code>{{ refund.refund_id }}</code> {{ refund.amount }}<br>{% endfor %}</td>
+<td><form method="post">{% csrf_token %}<input type="hidden" name="payment_id" value="{{ payment.payment_id }}">
+<select name="event"><option value="payment.dispute.lost">Chargeback (lost)</option><option value="payment.dispute.won">Chargeback won</option></select>
+<button>Send</button></form></td></tr>
+{% endfor %}
+</table>
+</div>
+{% empty %}<p class="muted">No orders yet.</p>{% endfor %}
+{% include "sandbox/deliveries.html" %}
+{% endblock %}

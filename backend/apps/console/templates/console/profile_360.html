@@ -1,0 +1,28 @@
+{% extends "console/base.html" %}
+{% block content %}
+<h1>{{ profile.full_name }} (#{{ profile.pk }})</h1>
+<p>
+  <a href="{% url 'admin:console_restrict' profile.pk %}">Restrict</a> ·
+  <a href="{% url 'admin:console_ban' profile.pk %}">Ban</a> ·
+  <a href="{% url 'admin:console_lift' profile.pk %}">Lift</a> ·
+  <a href="{% url 'admin:console_extend_plan' profile.pk %}">Extend plan</a> ·
+  <a href="{% url 'admin:console_hold' profile.pk %}">Place legal hold</a>
+</p>
+<h2>Identity</h2>
+<table class="console-table">
+<tr><th>Email</th><td>{{ profile.account.email }}</td><th>Phone</th><td>{{ profile.phone }}</td></tr>
+<tr><th>KYC</th><td>{{ profile.kyc_status }} {{ profile.kyc_verified_name }}</td><th>GSTIN</th><td>{{ profile.gstin }}</td></tr>
+<tr><th>Standing</th><td>{{ profile.standing }}</td><th>Joined</th><td>{{ profile.account.date_joined }}</td></tr>
+</table>
+<h2>Consents</h2><p>{% for purpose, granted in consents.items %}{{ purpose }}: {{ granted|yesno:"yes,no" }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+<h2>Legal holds</h2><ul>{% for hold in holds %}<li>{{ hold.reason }} since {{ hold.placed_at }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Plans</h2><ul>{% for item in plans %}<li>{{ item.plan.display_name }} {{ item.status }} {{ item.starts_at|date:"d M Y" }} – {{ item.ends_at|date:"d M Y" }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Strikes</h2><ul>{% for strike in strikes %}<li>{{ strike.level }} {{ strike.reason }} {{ strike.is_active|yesno:"active,inactive" }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Ranking stats</h2>{% if stats %}<p>Reviews {{ stats.review_count }}, completed {{ stats.completed_count }}, abandoned {{ stats.abandoned_count }}, penalty points {{ stats.penalty_points }}</p>{% else %}<p>None</p>{% endif %}
+<h2>Verification</h2><ul>{% for credential in credentials %}<li>{{ credential.title }} {{ credential.level }} {{ credential.badge }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Linked accounts</h2><ul>{% for link in linked %}<li>{{ link.reason }}: profile {{ link.profile_id }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Projects</h2><ul>{% for project in projects %}<li>{{ project.title }} ({{ project.status }})</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Applications</h2><ul>{% for item in applications %}<li>{{ item.project.title }} ({{ item.status }})</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Cases</h2><ul>{% for case in cases %}<li><a href="{% url 'admin:console_case' case.pk %}">{{ case.number }}</a> {{ case.kind }} {{ case.status }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Notifications</h2><ul>{% for item in notifications %}<li>{{ item.created_at|date:"d M Y H:i" }} {{ item.title }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+{% endblock %}

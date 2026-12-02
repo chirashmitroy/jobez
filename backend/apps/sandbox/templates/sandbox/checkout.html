@@ -1,0 +1,21 @@
+{% extends "sandbox/base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="card">
+<h1>JobEz</h1>
+<p>Amount: <strong>₹{{ rupees|floatformat:2 }}</strong> · Order <code>{{ order.order_id }}</code> · Status {{ order.status }}</p>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="return_url" value="{{ return_url }}">
+<p><label><input type="radio" name="method" value="upi" checked> UPI</label>
+<input name="upi_id" value="sandbox@upi" aria-label="UPI id"></p>
+<p><label><input type="radio" name="method" value="card"> Card</label>
+<select name="card" aria-label="Test card">{% for card in cards %}<option>{{ card }}</option>{% endfor %}</select></p>
+<p><label><input type="radio" name="method" value="netbanking"> Netbanking</label>
+<select name="bank" aria-label="Bank">{% for bank in banks %}<option>{{ bank }}</option>{% endfor %}</select></p>
+<p><label>Simulate <select name="simulate">{% for option in simulations %}<option value="{{ option }}">{{ option }}</option>{% endfor %}</select></label></p>
+<button class="primary" name="action" value="pay">Pay</button>
+<button class="danger" name="action" value="fail">Fail payment</button>
+<button name="action" value="close">Close</button>
+</form>
+</div>
+{% endblock %}

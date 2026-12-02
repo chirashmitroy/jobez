@@ -1,0 +1,30 @@
+{% extends "console/base.html" %}
+{% block content %}
+<h1>{{ case.number }} · {{ case.kind }} · {{ case.status }}</h1>
+<p>
+{% if can_decide %}<a href="{% url 'admin:console_case_decide' case.pk %}">Decide</a> · {% endif %}
+{% if can_assess %}<a href="{% url 'admin:console_case_assess' case.pk %}">Assess claim</a> · <a href="{% url 'admin:console_case_reject_fraud' case.pk %}">Reject as fraud</a> · {% endif %}
+{% if can_approve %}<a href="{% url 'admin:console_case_approve' case.pk %}">Approve claim</a> · {% endif %}
+{% if can_refer %}<a href="{% url 'admin:console_case_refer' case.pk %}">Refer to cyber cell</a> · <a href="{% url 'admin:console_case_snapshot' case.pk %}">Refresh snapshot</a> · {% endif %}
+{% if can_note %}<a href="{% url 'admin:console_case_note' case.pk %}">Add internal note</a> · {% endif %}
+<a href="{% url 'admin:console_case_pack' case.pk %}">Evidence pack</a>
+</p>
+<table class="console-table">
+<tr><th>Complainant</th><td>{% if is_officer %}{{ case.complainant }}{% else %}<a href="{% url 'admin:console_profile_360' case.complainant_id %}?case={{ case.pk }}">{{ case.complainant }}</a>{% endif %}</td>
+<th>Respondent</th><td>{% if case.respondent_id and not is_officer %}<a href="{% url 'admin:console_profile_360' case.respondent_id %}?case={{ case.pk }}">{{ case.respondent }}</a>{% else %}{{ case.respondent|default:"Unknown" }}{% endif %}</td></tr>
+<tr><th>Category</th><td>{{ case.category }}</td><th>Amount</th><td>{{ case.amount_involved|default:"-" }}</td></tr>
+<tr><th>Incident</th><td>{{ case.incident_date }}</td><th>Cyber cell ack</th><td>{{ case.cybercell_ack_number|default:"-" }}</td></tr>
+<tr><th>Outcome</th><td colspan="3">{{ case.outcome|default:"Not decided" }} {{ case.outcome_reason }}</td></tr>
+</table>
+<p>{{ case.summary }}</p>
+{% if assessment %}<h2>Claim assessment</h2><p>Recommended {{ assessment.recommended_percent }}%, approved {{ assessment.approved_percent }}% of ₹{{ assessment.eligible_amount }} = ₹{{ assessment.approved_amount }}. Proposed {{ assessment.proposed_outcome }}.</p>{% endif %}
+{% if payouts %}<h2>Payouts</h2><ul>{% for payout in payouts %}<li>₹{{ payout.amount }} {{ payout.status }}</li>{% endfor %}</ul>{% endif %}
+{% if referrals %}<h2>Cyber cell referrals</h2><ul>{% for referral in referrals %}<li>{{ referral.agency.name }} until {{ referral.access_expires_at|date:"d M Y" }} pack {{ referral.pack_sha256|default:"building" }}</li>{% endfor %}</ul>{% endif %}
+<h2>Statements</h2><ul>{% for statement in statements %}<li>[{{ statement.visibility }}] {{ statement.created_at|date:"d M Y H:i" }}: {{ statement.body }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Evidence</h2><ul>{% for item in evidence %}<li>{{ item.kind }} {% if item.file %}<a href="{% url 'admin:console_case_evidence' case.pk item.pk %}">{{ item.file_name|default:"file" }}</a>{% endif %} {{ item.link }} {{ item.transaction_ref }} <code>{{ item.sha256 }}</code>{% if item.withdrawn %} (withdrawn){% endif %}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Timeline</h2>
+<p><a href="?">From first interaction</a> · <a href="?from_creation=1">From account creation</a> · <a href="?money_only=1">Money only</a> · <a href="?communication_only=1">Communication only</a></p>
+<table class="console-table"><tr><th>Time (IST)</th><th>Actor</th><th>Source</th><th>What</th><th></th></tr>
+{% for item in timeline %}<tr><td>{{ item.local_time }}</td><td>{{ item.actor }}</td><td>{{ item.source }}</td><td>{{ item.description }}</td><td>{% if item.after_snapshot %}after snapshot{% endif %}</td></tr>{% endfor %}
+</table>
+{% endblock %}

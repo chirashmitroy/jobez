@@ -1,0 +1,10 @@
+{% extends "sandbox/base.html" %}
+{% block title %}SMS inbox{% endblock %}
+{% block content %}
+<h1>SMS inbox</h1>
+<div class="card"><table>
+<tr><th>To</th><th>Message</th><th>Status</th><th>Sent</th></tr>
+{% for message in messages %}<tr><td>{{ message.phone }}</td><td>{{ message.text }}</td><td>{{ message.status }}</td><td>{{ message.created_at|date:"d M H:i:s" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No messages yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

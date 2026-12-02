@@ -1,0 +1,11 @@
+{% extends "sandbox/base.html" %}
+{% block title %}KYC{% endblock %}
+{% block content %}
+<div class="card">
+<h1>Identity check (sandbox)</h1>
+<p>Profile name: <strong>{{ session.name }}</strong></p>
+<form method="post">{% csrf_token %}
+{% for value, label in outcomes.items %}<button name="outcome" value="{{ value }}">{{ label }}</button> {% endfor %}
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "console/table.html" %}
+{% block above %}
+<form method="get">{{ filter_form.kind }} {{ filter_form.status }} <button type="submit">Filter</button></form>
+{% endblock %}

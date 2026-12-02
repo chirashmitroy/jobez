@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}{{ block.super }}
+<style>
+.console-nav { margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 12px; }
+.console-table { width: 100%; }
+.console-banner { background: #fff3cd; border: 1px solid #e0c36b; padding: 8px 12px; margin-bottom: 12px; }
+.console-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.console-card { border: 1px solid var(--hairline-color); padding: 12px; }
+</style>
+{% endblock %}
+{% block breadcrumbs %}
+<nav class="console-nav">
+  <a href="{% url 'admin:console_dashboard' %}">Dashboard</a>
+  <a href="{% url 'admin:console_profiles' %}">Profiles</a>
+  <a href="{% url 'admin:console_moderation' %}">Moderation</a>
+  <a href="{% url 'admin:console_verification' %}">Verification</a>
+  <a href="{% url 'admin:console_cases' %}">Cases</a>
+  <a href="{% url 'admin:console_billing' 'payments' %}">Billing</a>
+  <a href="{% url 'admin:console_notifications' %}">Notifications</a>
+  <a href="{% url 'admin:console_privacy' 'requests' %}">Privacy</a>
+  <a href="{% url 'admin:console_config' %}">Config</a>
+  <a href="{% url 'admin:console_audit' %}">Audit</a>
+</nav>
+{% endblock %}

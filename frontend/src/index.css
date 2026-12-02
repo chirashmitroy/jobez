@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* foundation — black / white / grey */
+  --color-paper: #F5F3EE;
+  --color-paper-dim: #ECE9E1;
+  --color-ink: #111111;
+  --color-graphite: #171717;
+  --color-graphite-dim: #1F1F1F;
+  --color-ink-soft: #58564F;
+  --color-gray: #E3E1DA;
+  --color-line: #D9D6CC;
+
+  /* semantic accent — students stay blue */
+  --color-student: #2452E8;
+  --color-student-soft: #6C8CFF;
+  --color-student-dim: #DCE3FF;
+
+  /* semantic accent — businesses are now yellow.
+     `business` is a surface colour: always pair it with ink, never white.
+     `business-ink` is the readable yellow-family colour for text on light. */
+  --color-business: #F2C230;
+  --color-business-soft: #FFD95E;
+  --color-business-dim: #FFF3D0;
+  --color-business-ink: #7A5C00;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+html {
+  /* No `scroll-behavior: smooth` here. It fights both ScrollTrigger's
+     position calculations and the smooth-scroll layer in lib/smoothScroll.ts,
+     which owns easing the scroll position itself. */
+  overflow-x: clip;
+  background-color: var(--color-paper);
+  /* Always reserve the scrollbar gutter: without it, sections that change
+     document height caused a few px of horizontal reflow mid-scroll, which
+     read as a jitter in every pinned section. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-student);
+  outline-offset: 3px;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ---------------------------------------------------------------
+   Custom cursor
+   Only on precise pointers — touch devices keep native behaviour.
+   `difference` blending means one cursor reads correctly on the
+   paper sections and the ink sections without swapping colours.
+--------------------------------------------------------------- */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor body,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor [data-cursor] {
+    cursor: none;
+  }
+}
+
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.cursor-ring,
+.cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  will-change: transform;
+}
+
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1px solid #ffffff;
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #ffffff;
+}
+
+/* ---------------------------------------------------------------
+   Reduced motion: everything settles to its final state instantly.
+--------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .cursor-layer { display: none; }
+
+  html.has-custom-cursor,
+  html.has-custom-cursor body,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor [data-cursor] {
+    cursor: auto;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Product surface (/app)
+
+   The landing page animates with GSAP on a scroll timeline. The app
+   has no scroll choreography — it has arrivals. These are the only
+   keyframes it needs, and they all share the landing page's easing
+   curve so the two halves feel like one product.
+--------------------------------------------------------------- */
+
+@keyframes jz-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes jz-modal {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes jz-expand {
+  from { opacity: 0; max-height: 0; }
+  to   { opacity: 1; max-height: 40rem; }
+}
+
+@keyframes jz-toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* The custom cursor belongs to the landing page. The app is a working
+   surface where people expect a real pointer and a text caret.
+   Specificity is raised with `html` so this beats the landing page's
+   `html.has-custom-cursor body` rule if a client-side navigation ever
+   leaves that class behind. */
+html .jz-app, html .jz-app * { cursor: auto; }
+html .jz-app a, html .jz-app button, html .jz-app [role="button"],
+html .jz-app select, html .jz-app label { cursor: pointer; }
+html .jz-app input, html .jz-app textarea { cursor: text; }
+
+@media (prefers-reduced-motion: reduce) {
+  [style*="jz-rise"], [style*="jz-modal"], [style*="jz-expand"] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

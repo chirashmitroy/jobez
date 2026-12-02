@@ -1,0 +1,31 @@
+DEFAULT_WEIGHTS = {
+    "fit": 0.35,
+    "reputation": 0.25,
+    "proximity": 0.15,
+    "verification": 0.10,
+    "proposal": 0.10,
+    "responsiveness": 0.05,
+}
+
+DEFAULT_PARAMS = {
+    "prior_strength": 5,
+    "platform_mean_rating": 4.0,
+    "review_half_life_days": 365,
+    "penalty_half_life_days": 180,
+    "penalty_cap": 60,
+    "distance_scale_km": 5,
+    "rising_min_skill": 0.5,
+    "rising_max_completed": 2,
+    "rising_share": 0.2,
+    "exploration_points": 8,
+    "busy_active_threshold": 3,
+    "busy_wins_threshold": 3,
+    "busy_points_each": 2,
+    "busy_cap": 10,
+    "penalty_warning": 5,
+    "penalty_restriction": 15,
+    "penalty_abandoned": 10,
+    "penalty_cancelled_after_accept": 8,
+    "penalty_lost_dispute": 15,
+    "penalty_fraud_claim": 40,
+}

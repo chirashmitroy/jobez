@@ -1,0 +1,7 @@
+{% extends "console/base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<ul>{% for label, url in links %}<li><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul>
+<h2>Claim policy (from settings)</h2>
+<table class="console-table">{% for name, value in policy %}<tr><th>{{ name }}</th><td>{{ value }}</td></tr>{% endfor %}</table>
+{% endblock %}

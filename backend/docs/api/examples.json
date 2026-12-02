@@ -1,0 +1,3782 @@
+[
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "Health check",
+    "explain": "Is the backend up? `beat` says whether scheduled jobs are running.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/health/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "status": "ok",
+      "beat": "stale"
+    },
+    "total_items": null
+  },
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "Sign in with Google",
+    "explain": "PRODUCTION sign-in. Send the ID token Google gives your sign-in button. A bad or expired token answers like this; a good one answers exactly like the development sign-in below.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/auth/google/",
+    "body": {
+      "id_token": "expired.google.jwt"
+    },
+    "multipart": false,
+    "status": 401,
+    "response": {
+      "detail": "Google sign-in failed"
+    },
+    "total_items": null
+  },
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "Get the CSRF cookie",
+    "explain": "Call this once when the app loads. It sets the `csrftoken` cookie that every POST, PATCH, PUT and DELETE must echo back in the `X-CSRFToken` header.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/auth/csrf/",
+    "body": null,
+    "multipart": false,
+    "status": 204,
+    "response": null,
+    "total_items": null
+  },
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "Privacy information (public)",
+    "explain": "Shows the current privacy notice, grievance officer and data retention rules. No sign-in needed. Link to it from your footer.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/privacy/info/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "notice": {
+        "version": "2026-01",
+        "url": "http://localhost:3000/privacy",
+        "summary": "How Find My Co-worker collects and uses your personal data.",
+        "effective_at": "2026-10-04T14:57:35.696074Z"
+      },
+      "grievance_officer": {
+        "name": "Grievance Officer (local)",
+        "contact": "grievance@localhost"
+      },
+      "processors": [],
+      "retention": [
+        {
+          "key": "case_files",
+          "description": "Case data after closure",
+          "keep_days": 2920,
+          "action": "ANONYMISE"
+        },
+        {
+          "key": "chat_messages",
+          "description": "Messages in conversations with no activity",
+          "keep_days": 730,
+          "action": "DELETE"
+        },
+        {
+          "key": "data_export_files",
+          "description": "Data export archives",
+          "keep_days": 7,
+          "action": "DELETE"
+        }
+      ]
+    },
+    "total_items": null
+  },
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "List plans (public)",
+    "explain": "Pricing page. No sign-in needed. Prices include GST.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/billing/plans/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 4,
+        "tier": "INSURED",
+        "display_name": "Protected",
+        "duration_months": 1,
+        "price": "899.00",
+        "currency": "INR",
+        "features": [],
+        "verification_quota": 0,
+        "assessment_quota": 0
+      },
+      {
+        "id": 5,
+        "tier": "INSURED",
+        "display_name": "Protected",
+        "duration_months": 6,
+        "price": "4499.00",
+        "currency": "INR",
+        "features": [],
+        "verification_quota": 0,
+        "assessment_quota": 0
+      },
+      {
+        "id": 6,
+        "tier": "INSURED",
+        "display_name": "Protected",
+        "duration_months": 12,
+        "price": "7999.00",
+        "currency": "INR",
+        "features": [],
+        "verification_quota": 0,
+        "assessment_quota": 0
+      }
+    ],
+    "total_items": 9
+  },
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "Sign in (development shortcut)",
+    "explain": "LOCAL DEVELOPMENT ONLY: signs in any existing demo email. In production use `POST /api/auth/google/` with `{\"id_token\": \"<Google ID token>\"}`; the response is the same. Look at `consent_required`: if true, show the privacy notice screen next.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/auth/dev-login/",
+    "body": {
+      "email": "asha.newuser@demo.fmc.local"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "profile": {
+        "id": 40787,
+        "email": "asha.newuser@demo.fmc.local",
+        "first_name": "",
+        "last_name": "",
+        "avatar_url": "",
+        "bio": "",
+        "company_name": "",
+        "work_mode": "BOTH",
+        "phone": "",
+        "kyc_status": "NONE",
+        "gstin": "",
+        "standing": "NORMAL",
+        "restricted_until": null
+      },
+      "phone_verified": false,
+      "kyc_status": "NONE",
+      "has_active_plan": false,
+      "consent_required": true,
+      "notice": {
+        "version": "2026-01",
+        "url": "http://localhost:3000/privacy",
+        "summary": "How Find My Co-worker collects and uses your personal data.",
+        "effective_at": "2026-10-04T14:57:35.696074Z"
+      },
+      "erasure_pending": false
+    },
+    "total_items": null
+  },
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "Any page before consent is refused",
+    "explain": "Until the user accepts the privacy notice every endpoint except consent, logout and privacy info answers 403 with this message.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/auth/me/",
+    "body": null,
+    "multipart": false,
+    "status": 403,
+    "response": {
+      "detail": "Accept the privacy notice to continue."
+    },
+    "total_items": null
+  },
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "Accept the privacy notice",
+    "explain": "Send the notice `version` you showed, `age_confirmed: true` (the 18+ checkbox) and the purposes the user ticked. ACCOUNT and MARKETPLACE are required; LOCATION, VERIFICATION, ANALYTICS and MARKETING are optional. Sending `age_confirmed: false` deactivates the account.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/auth/consent/",
+    "body": {
+      "notice_version": "2026-01",
+      "age_confirmed": true,
+      "purposes": [
+        "ACCOUNT",
+        "MARKETPLACE",
+        "LOCATION"
+      ]
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "consents": {
+        "ACCOUNT": true,
+        "MARKETPLACE": true,
+        "LOCATION": true,
+        "VERIFICATION": false,
+        "ANALYTICS": false,
+        "MARKETING": false
+      },
+      "consent_required": false,
+      "notice": null,
+      "erasure_pending": false
+    },
+    "total_items": null
+  },
+  {
+    "section": "1. Getting started (sign-in, consent, session)",
+    "title": "Who am I",
+    "explain": "Load this after sign-in and on every app start. Besides the profile it tells you what is missing: phone verification, KYC, plan, consent.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/auth/me/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "profile": {
+        "id": 40787,
+        "email": "asha.newuser@demo.fmc.local",
+        "first_name": "",
+        "last_name": "",
+        "avatar_url": "",
+        "bio": "",
+        "company_name": "",
+        "work_mode": "BOTH",
+        "phone": "",
+        "kyc_status": "NONE",
+        "gstin": "",
+        "standing": "NORMAL",
+        "restricted_until": null
+      },
+      "phone_verified": false,
+      "kyc_status": "NONE",
+      "has_active_plan": false,
+      "consent_required": false,
+      "notice": null,
+      "erasure_pending": false
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Edit my name, bio, company, work mode",
+    "explain": "Only these fields can be edited here. work_mode is ONSITE, REMOTE or BOTH.",
+    "who": "New user (Asha)",
+    "method": "PATCH",
+    "path": "/api/auth/me/",
+    "body": {
+      "first_name": "Asha",
+      "last_name": "Iyer",
+      "bio": "Interior designer, 6 years.",
+      "work_mode": "BOTH"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "profile": {
+        "id": 40787,
+        "email": "asha.newuser@demo.fmc.local",
+        "first_name": "Asha",
+        "last_name": "Iyer",
+        "avatar_url": "",
+        "bio": "Interior designer, 6 years.",
+        "company_name": "",
+        "work_mode": "BOTH",
+        "phone": "",
+        "kyc_status": "NONE",
+        "gstin": "",
+        "standing": "NORMAL",
+        "restricted_until": null
+      }
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Send a phone OTP",
+    "explain": "Sends a 6-digit code by SMS. Indian mobile numbers only. Limited to 5 per hour.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/phone/send-otp/",
+    "body": {
+      "phone": "9876501234"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "detail": "Code sent."
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Wrong OTP",
+    "explain": "What a wrong code looks like.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/phone/verify/",
+    "body": {
+      "phone": "9876501234",
+      "otp": "000000"
+    },
+    "multipart": false,
+    "status": 400,
+    "response": {
+      "detail": "Wrong code."
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Verify the phone OTP",
+    "explain": "Send the code the user typed.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/phone/verify/",
+    "body": {
+      "phone": "9876501234",
+      "otp": "784001"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "profile": {
+        "id": 40787,
+        "email": "asha.newuser@demo.fmc.local",
+        "first_name": "Asha",
+        "last_name": "Iyer",
+        "avatar_url": "",
+        "bio": "Interior designer, 6 years.",
+        "company_name": "",
+        "work_mode": "BOTH",
+        "phone": "+919876501234",
+        "kyc_status": "NONE",
+        "gstin": "",
+        "standing": "NORMAL",
+        "restricted_until": null
+      }
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Start KYC",
+    "explain": "Returns a `redirect_url`. Send the user there; the KYC partner sends them back to your `/kyc/return?code=...` page.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/kyc/start/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "redirect_url": "https://kyc.invalid/start?profile=40787"
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Finish KYC",
+    "explain": "Post the `code` from the return URL. (In this demo the code `verified:<name>` means success.)",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/kyc/complete/",
+    "body": {
+      "code": "verified:Asha Iyer"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "kyc_status": "VERIFIED"
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Verify a GSTIN (optional)",
+    "explain": "For businesses that want GST invoices.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/gstin/verify/",
+    "body": {
+      "gstin": "24AAACF1234A1ZL"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "gstin": "24AAACF1234A1ZL"
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Search localities",
+    "explain": "Autocomplete for the work-area picker. `search` is optional.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/localities/?search=nav",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 1,
+        "name": "Navrangpura",
+        "city": "Ahmedabad",
+        "latitude": "23.036500",
+        "longitude": "72.561100",
+        "default_radius_km": "10.00"
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Add a work area",
+    "explain": "Where the user can work: either pick a `locality` id, or send `latitude` and `longitude`. `radius_km` is how far they travel (0.5 to 100).",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/work-areas/",
+    "body": {
+      "label": "Home",
+      "locality": 1,
+      "radius_km": "12"
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 40326,
+      "label": "Home",
+      "locality": 1,
+      "latitude": "23.036500",
+      "longitude": "72.561100",
+      "radius_km": "12.00"
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "List my work areas",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/me/work-areas/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 40326,
+        "label": "Home",
+        "locality": 1,
+        "latitude": "23.036500",
+        "longitude": "72.561100",
+        "radius_km": "12.00"
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Change a work area",
+    "explain": "Send only the fields you change.",
+    "who": "New user (Asha)",
+    "method": "PATCH",
+    "path": "/api/me/work-areas/40326/",
+    "body": {
+      "radius_km": "15"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 40326,
+      "label": "Home",
+      "locality": 1,
+      "latitude": "23.036500",
+      "longitude": "72.561100",
+      "radius_km": "15.00"
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Add a portfolio item",
+    "explain": "A link to past work.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/portfolio/",
+    "body": {
+      "title": "Cafe interior, Bopal",
+      "url": "https://example.com/cafe",
+      "description": "Full fit-out."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 7,
+      "title": "Cafe interior, Bopal",
+      "url": "https://example.com/cafe",
+      "description": "Full fit-out."
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "List my portfolio",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/me/portfolio/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 7,
+        "title": "Cafe interior, Bopal",
+        "url": "https://example.com/cafe",
+        "description": "Full fit-out."
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Delete a portfolio item",
+    "explain": "Answers 204 with no body.",
+    "who": "New user (Asha)",
+    "method": "DELETE",
+    "path": "/api/me/portfolio/7/",
+    "body": null,
+    "multipart": false,
+    "status": 204,
+    "response": null,
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Project types (lookup)",
+    "explain": "For the project form and the `type` feed filter.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/project-types/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 4,
+        "name": "Electrical Work",
+        "slug": "electrical-work"
+      },
+      {
+        "id": 6,
+        "name": "Event Management",
+        "slug": "event-management"
+      },
+      {
+        "id": 5,
+        "name": "Graphic Design",
+        "slug": "graphic-design"
+      }
+    ],
+    "total_items": 6
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Industries (lookup)",
+    "explain": "For the project form and the `industry` feed filter.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/industries/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 4,
+        "name": "Education",
+        "slug": "education"
+      },
+      {
+        "id": 5,
+        "name": "Healthcare",
+        "slug": "healthcare"
+      },
+      {
+        "id": 3,
+        "name": "Hospitality",
+        "slug": "hospitality"
+      }
+    ],
+    "total_items": 6
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "All skills (lookup)",
+    "explain": "Use for skill pickers and feed filters. Also `/api/project-types/` and `/api/industries/` work the same way.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/skills/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 29,
+        "name": "Accounting",
+        "slug": "accounting",
+        "category": "Business",
+        "is_technical": false
+      },
+      {
+        "id": 17,
+        "name": "Android",
+        "slug": "android",
+        "category": "Software",
+        "is_technical": true
+      },
+      {
+        "id": 3,
+        "name": "AutoCAD",
+        "slug": "autocad",
+        "category": "Design",
+        "is_technical": true
+      }
+    ],
+    "total_items": 30
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Add a skill to my profile",
+    "explain": "`level` is computed by the server: SELF (claimed), DOCUMENT, CONFIRMED (verified credential) or ASSESSED (passed a test).",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/me/skills/",
+    "body": {
+      "skill": 2,
+      "years_experience": "6"
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 40959,
+      "skill": 2,
+      "skill_name": "Interior Design",
+      "years_experience": "6.0",
+      "level": "SELF",
+      "assessed_until": null
+    },
+    "total_items": null
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "List my skills",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/me/skills/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 40959,
+        "skill": 2,
+        "skill_name": "Interior Design",
+        "years_experience": "6.0",
+        "level": "SELF",
+        "assessed_until": null
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "2. My profile (phone, KYC, GSTIN, work areas, portfolio, skills)",
+    "title": "Change years of experience",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "PATCH",
+    "path": "/api/me/skills/40959/",
+    "body": {
+      "years_experience": "7"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 40959,
+      "skill": 2,
+      "skill_name": "Interior Design",
+      "years_experience": "7.0",
+      "level": "SELF",
+      "assessed_until": null
+    },
+    "total_items": null
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "Feed without a plan is refused",
+    "explain": "Marketplace pages need an active plan. Show the pricing page when you get this 403.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/projects/",
+    "body": null,
+    "multipart": false,
+    "status": 403,
+    "response": {
+      "detail": "An active plan is required."
+    },
+    "total_items": null
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "Save billing details",
+    "explain": "Needed once before the first checkout. `state_code` is the 2-digit GST state code (24 = Gujarat). `gstin` is optional.",
+    "who": "New user (Asha)",
+    "method": "PUT",
+    "path": "/api/billing/profile/",
+    "body": {
+      "legal_name": "Asha Iyer",
+      "address_line": "4 Law Garden",
+      "city": "Ahmedabad",
+      "state_code": "24",
+      "pincode": "380006",
+      "gstin": ""
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "legal_name": "Asha Iyer",
+      "address_line": "4 Law Garden",
+      "city": "Ahmedabad",
+      "state_code": "24",
+      "pincode": "380006",
+      "gstin": ""
+    },
+    "total_items": null
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "Check a coupon",
+    "explain": "Preview the discount before checkout.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/billing/coupons/check/",
+    "body": {
+      "code": "DEMO20",
+      "plan_id": 1
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "discount": "99.80",
+      "price": "399.20"
+    },
+    "total_items": null
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "Start a checkout",
+    "explain": "Creates a payment order. With the real (sandbox) gateway the response also has `checkout_url` and `key_id`: open `checkout_url` (or Razorpay Checkout with `key_id` and `order_id`). The plan becomes ACTIVE when the payment webhook arrives, usually within seconds; poll `GET /api/billing/subscriptions/`.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/billing/subscriptions/",
+    "body": {
+      "plan_id": 1,
+      "coupon_code": "DEMO20"
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "subscription": {
+        "id": 410,
+        "plan": {
+          "id": 1,
+          "tier": "STANDARD",
+          "display_name": "Standard",
+          "duration_months": 1,
+          "price": "499.00",
+          "currency": "INR",
+          "features": [],
+          "verification_quota": 0,
+          "assessment_quota": 0
+        },
+        "status": "PENDING",
+        "starts_at": null,
+        "ends_at": null,
+        "cancel_requested_at": null,
+        "created_at": "2026-10-04T21:18:41.651360+05:30"
+      },
+      "checkout": {
+        "provider": "dummy",
+        "order_id": "dummy_order_sub_410",
+        "amount": "399.20",
+        "currency": "INR"
+      }
+    },
+    "total_items": null
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "After paying: confirm the checkout (optional)",
+    "explain": "After the checkout page sends the user back with `razorpay_order_id`, `razorpay_payment_id` and `razorpay_signature`, post them here to show a 'processing' state. The webhook is what really activates the plan.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/billing/checkout/verify/",
+    "body": {
+      "razorpay_order_id": "dummy_order_sub_410",
+      "razorpay_payment_id": "pay_docs_dummy_order_sub_410",
+      "razorpay_signature": "3dd6bba22bb18c8584709980090db315439d4a5aed32e774e260b2016e41c91a"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "status": "processing"
+    },
+    "total_items": null
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "My subscriptions",
+    "explain": "Shows status ACTIVE / PENDING / CANCELLED and dates.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/billing/subscriptions/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 410,
+        "plan": {
+          "id": 1,
+          "tier": "STANDARD",
+          "display_name": "Standard",
+          "duration_months": 1,
+          "price": "499.00",
+          "currency": "INR",
+          "features": [],
+          "verification_quota": 0,
+          "assessment_quota": 0
+        },
+        "status": "ACTIVE",
+        "starts_at": "2026-10-04T21:18:41.693428+05:30",
+        "ends_at": "2026-11-04T21:18:41.693428+05:30",
+        "cancel_requested_at": null,
+        "created_at": "2026-10-04T21:18:41.651360+05:30"
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "My one-time purchases",
+    "explain": "Paid verifications and assessments.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/billing/purchases/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [],
+    "total_items": 0
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "My tax invoices",
+    "explain": "Every payment gets a GST invoice.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/billing/invoices/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 37,
+        "number": "INV/2026-27/000031",
+        "issued_at": "2026-10-04T21:18:41.681645+05:30",
+        "supply_type": "B2C",
+        "taxable_value": "338.31",
+        "cgst": "30.45",
+        "sgst": "30.44",
+        "igst": "0.00",
+        "total": "399.20"
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "Download an invoice PDF",
+    "explain": "Open in a new tab or use an <a href> link; the browser sends the cookie. The PDF is generated a few seconds after payment; until then you get 404.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/billing/invoices/37/pdf/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": "<file download: application/pdf attachment; filename=\"INV-2026-27-000031.pdf\">",
+    "total_items": null
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "My credit notes",
+    "explain": "Issued for refunds and upgrade credit.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/billing/credit-notes/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [],
+    "total_items": 0
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "Ask for a cooling-off refund",
+    "explain": "Full refund within the cooling-off window if the plan was not used yet.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/billing/refunds/",
+    "body": {
+      "payment_id": 45
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 17,
+      "payment": 45,
+      "amount": "399.20",
+      "reason": "Cooling-off refund",
+      "status": "REQUESTED",
+      "created_at": "2026-10-04T21:18:42.009642+05:30",
+      "processed_at": null
+    },
+    "total_items": null
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "My refunds",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/billing/refunds/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 17,
+        "payment": 45,
+        "amount": "399.20",
+        "reason": "Cooling-off refund",
+        "status": "REQUESTED",
+        "created_at": "2026-10-04T21:18:42.009642+05:30",
+        "processed_at": null
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "3. Plans and payments",
+    "title": "Cancel auto-renew",
+    "explain": "The plan keeps working until `ends_at`; it just will not renew.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/billing/subscriptions/410/cancel/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 410,
+      "plan": {
+        "id": 1,
+        "tier": "STANDARD",
+        "display_name": "Standard",
+        "duration_months": 1,
+        "price": "499.00",
+        "currency": "INR",
+        "features": [],
+        "verification_quota": 0,
+        "assessment_quota": 0
+      },
+      "status": "ACTIVE",
+      "starts_at": "2026-10-04T21:18:41.693428+05:30",
+      "ends_at": "2026-11-04T21:18:41.693428+05:30",
+      "cancel_requested_at": "2026-10-04T21:18:42.026281+05:30",
+      "created_at": "2026-10-04T21:18:41.651360+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "Project feed",
+    "explain": "Newest first, 20 per page. The response has `count`, `next`, `previous` and `results`. Your own projects, projects you applied to or passed are not shown.",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/projects/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "count": 69,
+      "next": "http://localhost/api/projects/?page=2",
+      "previous": null,
+      "results": [
+        {
+          "id": 4028,
+          "owner": {
+            "id": 40781,
+            "name": "Pooja Desai"
+          },
+          "title": "Wardrobe polish",
+          "description": "Wardrobe polish for a family home in Ahmedabad.",
+          "other_info": "",
+          "project_type": "Interior Fit-out",
+          "industry": "Real Estate",
+          "deadline": "2026-11-03",
+          "work_mode": "REMOTE",
+          "location_name": "",
+          "latitude": null,
+          "longitude": null,
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "50.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "30000.00",
+          "currency": "INR",
+          "payment_terms": "Material advance agreed in the terms; balance on completion.",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 1,
+          "requirements": [],
+          "is_new": true,
+          "distance_km": null,
+          "under_review": false,
+          "created_at": "2026-10-04T21:18:35.620596+05:30"
+        },
+        {
+          "id": 4027,
+          "owner": {
+            "id": 40780,
+            "name": "Dinesh Mehta"
+          },
+          "title": "Showroom shelving",
+          "description": "Showroom shelving for a family home in Ahmedabad.",
+          "other_info": "",
+          "project_type": "Interior Fit-out",
+          "industry": "Real Estate",
+          "deadline": "2026-11-03",
+          "work_mode": "REMOTE",
+          "location_name": "",
+          "latitude": null,
+          "longitude": null,
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "50.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "80000.00",
+          "currency": "INR",
+          "payment_terms": "Material advance agreed in the terms; balance on completion.",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 1,
+          "requirements": [],
+          "is_new": true,
+          "distance_km": null,
+          "under_review": false,
+          "created_at": "2026-10-04T21:18:35.096064+05:30"
+        },
+        {
+          "id": 4026,
+          "owner": {
+            "id": 40776,
+            "name": "Kavita Shah"
+          },
+          "title": "Modular kitchen",
+          "description": "Modular kitchen for a family home in Ahmedabad.",
+          "other_info": "",
+          "project_type": "Interior Fit-out",
+          "industry": "Real Estate",
+          "deadline": "2026-11-03",
+          "work_mode": "REMOTE",
+          "location_name": "",
+          "latitude": null,
+          "longitude": null,
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "50.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "60000.00",
+          "currency": "INR",
+          "payment_terms": "Material advance agreed in the terms; balance on completion.",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 1,
+          "requirements": [],
+          "is_new": true,
+          "distance_km": null,
+          "under_review": false,
+          "created_at": "2026-10-04T21:18:33.485391+05:30"
+        }
+      ]
+    },
+    "total_items": 20
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "Filtered feed",
+    "explain": "Combine any of: `search`, `type` (project type id), `industry`, `skills` (comma-separated ids), `work_mode` (ONSITE/REMOTE/HYBRID), `min_payment`, `max_payment`, `ordering` (created_at, -created_at, payment_amount, -payment_amount), `page`.",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/projects/?skills=1,2&min_payment=100000&ordering=-payment_amount",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "count": 0,
+      "next": null,
+      "previous": null,
+      "results": []
+    },
+    "total_items": 0
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "Projects near a point",
+    "explain": "`near=latitude,longitude` and `radius_km` (default 10). Each result gets `distance_km`. Sorted nearest first.",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/projects/?near=23.0365,72.5611&radius_km=15",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "count": 65,
+      "next": "http://localhost/api/projects/?near=23.0365%2C72.5611&page=2&radius_km=15",
+      "previous": null,
+      "results": [
+        {
+          "id": 3674,
+          "owner": {
+            "id": 40706,
+            "name": "Client No4"
+          },
+          "title": "Past project 145",
+          "description": "Completed before the demo.",
+          "other_info": "",
+          "project_type": "Interior Fit-out",
+          "industry": "Retail",
+          "deadline": null,
+          "work_mode": "ONSITE",
+          "location_name": "",
+          "latitude": "23.030000",
+          "longitude": "72.517000",
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "50.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "100000.00",
+          "currency": "INR",
+          "payment_terms": "",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 0,
+          "requirements": [],
+          "is_new": false,
+          "distance_km": 4.57,
+          "under_review": false,
+          "created_at": "2026-09-24T21:17:25.650182+05:30"
+        },
+        {
+          "id": 3673,
+          "owner": {
+            "id": 40704,
+            "name": "Client No3"
+          },
+          "title": "Past project 144",
+          "description": "Completed before the demo.",
+          "other_info": "",
+          "project_type": "Interior Fit-out",
+          "industry": "Retail",
+          "deadline": null,
+          "work_mode": "ONSITE",
+          "location_name": "",
+          "latitude": "23.030000",
+          "longitude": "72.517000",
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "50.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "100000.00",
+          "currency": "INR",
+          "payment_terms": "",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 0,
+          "requirements": [],
+          "is_new": false,
+          "distance_km": 4.57,
+          "under_review": false,
+          "created_at": "2026-09-24T21:17:25.579632+05:30"
+        },
+        {
+          "id": 3672,
+          "owner": {
+            "id": 40702,
+            "name": "Client No2"
+          },
+          "title": "Past project 143",
+          "description": "Completed before the demo.",
+          "other_info": "",
+          "project_type": "Interior Fit-out",
+          "industry": "Retail",
+          "deadline": null,
+          "work_mode": "ONSITE",
+          "location_name": "",
+          "latitude": "23.030000",
+          "longitude": "72.517000",
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "50.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "100000.00",
+          "currency": "INR",
+          "payment_terms": "",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 0,
+          "requirements": [],
+          "is_new": false,
+          "distance_km": 4.57,
+          "under_review": false,
+          "created_at": "2026-09-24T21:17:25.508934+05:30"
+        }
+      ]
+    },
+    "total_items": 20
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "Recommended for me",
+    "explain": "Projects that best match the user's skills, distance and record.",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/projects/?recommended=true",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "count": 0,
+      "next": null,
+      "previous": null,
+      "results": []
+    },
+    "total_items": 0
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "Project details",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/projects/3528/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 3528,
+      "owner": {
+        "id": 40696,
+        "name": "Omkar Shah"
+      },
+      "title": "Showroom interior fit-out",
+      "description": "Fit out a 2,000 sq ft retail showroom in Satellite with custom carpentry.",
+      "other_info": "",
+      "project_type": "Interior Fit-out",
+      "industry": "Retail",
+      "deadline": "2026-11-18",
+      "work_mode": "ONSITE",
+      "location_name": "Satellite, Ahmedabad",
+      "latitude": "23.030000",
+      "longitude": "72.517000",
+      "distance_rule": "FLEXIBLE",
+      "max_distance_km": "25.00",
+      "rising_talent_enabled": true,
+      "payment_amount": "250000.00",
+      "currency": "INR",
+      "payment_terms": "30% on start, 70% on completion.",
+      "terms_and_conditions": "",
+      "status": "ACTIVE",
+      "applicant_count": 37,
+      "requirements": [
+        {
+          "skill_id": 1,
+          "skill_name": "Carpentry",
+          "is_mandatory": true,
+          "min_years": "3.0"
+        },
+        {
+          "skill_id": 2,
+          "skill_name": "Interior Design",
+          "is_mandatory": false,
+          "min_years": "2.0"
+        },
+        {
+          "skill_id": 3,
+          "skill_name": "AutoCAD",
+          "is_mandatory": false,
+          "min_years": null
+        }
+      ],
+      "is_new": true,
+      "distance_km": null,
+      "under_review": false,
+      "created_at": "2026-10-04T21:17:10.072532+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "Save a search",
+    "explain": "`query` holds the same filters as the feed. With `notify: true` the user gets a notification when a new matching project is posted.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/saved-searches/",
+    "body": {
+      "name": "Carpentry near home",
+      "notify": true,
+      "query": {
+        "skills": "1",
+        "near": "23.0365,72.5611"
+      }
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 6,
+      "name": "Carpentry near home",
+      "query": {
+        "skills": "1",
+        "near": "23.0365,72.5611"
+      },
+      "notify": true,
+      "created_at": "2026-10-04T21:18:42.138929+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "My saved searches",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/saved-searches/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 6,
+        "name": "Carpentry near home",
+        "query": {
+          "near": "23.0365,72.5611",
+          "skills": "1"
+        },
+        "notify": true,
+        "created_at": "2026-10-04T21:18:42.138929+05:30"
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "Change a saved search",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "PATCH",
+    "path": "/api/saved-searches/6/",
+    "body": {
+      "notify": false
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 6,
+      "name": "Carpentry near home",
+      "query": {
+        "near": "23.0365,72.5611",
+        "skills": "1"
+      },
+      "notify": false,
+      "created_at": "2026-10-04T21:18:42.138929+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "4. Finding work (feed, search, saved searches)",
+    "title": "Delete a saved search",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "DELETE",
+    "path": "/api/saved-searches/6/",
+    "body": null,
+    "multipart": false,
+    "status": 204,
+    "response": null,
+    "total_items": null
+  },
+  {
+    "section": "5. Posting and managing projects",
+    "title": "Post a project",
+    "explain": "`status` DRAFT keeps it private; ACTIVE publishes it. `mandatory_skill_ids` are hard requirements, `skill_ids` are nice-to-have, `min_years` maps a skill id to minimum years. ONSITE and HYBRID need latitude/longitude. `distance_rule` STRICT means workers must be inside `max_distance_km`; FLEXIBLE lets slightly farther people apply with a lower score.",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/projects/",
+    "body": {
+      "title": "Office reception desk",
+      "description": "Custom reception desk with storage for a 12-seat office in Navrangpura.",
+      "project_type": 1,
+      "industry": 1,
+      "deadline": "2026-11-03",
+      "work_mode": "ONSITE",
+      "location_name": "Navrangpura, Ahmedabad",
+      "latitude": "23.036500",
+      "longitude": "72.561100",
+      "distance_rule": "FLEXIBLE",
+      "max_distance_km": "20",
+      "payment_amount": "90000",
+      "payment_terms": "40% advance, 60% on completion.",
+      "status": "ACTIVE",
+      "skill_ids": [
+        2
+      ],
+      "mandatory_skill_ids": [
+        1
+      ],
+      "min_years": {
+        "1": 2
+      }
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 4029,
+      "owner": {
+        "id": 40696,
+        "name": "Omkar Shah"
+      },
+      "title": "Office reception desk",
+      "description": "Custom reception desk with storage for a 12-seat office in Navrangpura.",
+      "other_info": "",
+      "project_type": "Interior Fit-out",
+      "industry": "Retail",
+      "deadline": "2026-11-03",
+      "work_mode": "ONSITE",
+      "location_name": "Navrangpura, Ahmedabad",
+      "latitude": "23.036500",
+      "longitude": "72.561100",
+      "distance_rule": "FLEXIBLE",
+      "max_distance_km": "20.00",
+      "rising_talent_enabled": true,
+      "payment_amount": "90000.00",
+      "currency": "INR",
+      "payment_terms": "40% advance, 60% on completion.",
+      "terms_and_conditions": "",
+      "status": "ACTIVE",
+      "applicant_count": 0,
+      "requirements": [
+        {
+          "skill_id": 2,
+          "skill_name": "Interior Design",
+          "is_mandatory": false,
+          "min_years": null
+        },
+        {
+          "skill_id": 1,
+          "skill_name": "Carpentry",
+          "is_mandatory": true,
+          "min_years": "2.0"
+        }
+      ],
+      "is_new": true,
+      "distance_km": null,
+      "under_review": false,
+      "created_at": "2026-10-04T21:18:42.180879+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "5. Posting and managing projects",
+    "title": "My projects",
+    "explain": "",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/projects/mine/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "count": 3,
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "id": 4029,
+          "owner": {
+            "id": 40696,
+            "name": "Omkar Shah"
+          },
+          "title": "Office reception desk",
+          "description": "Custom reception desk with storage for a 12-seat office in Navrangpura.",
+          "other_info": "",
+          "project_type": "Interior Fit-out",
+          "industry": "Retail",
+          "deadline": "2026-11-03",
+          "work_mode": "ONSITE",
+          "location_name": "Navrangpura, Ahmedabad",
+          "latitude": "23.036500",
+          "longitude": "72.561100",
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "20.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "90000.00",
+          "currency": "INR",
+          "payment_terms": "40% advance, 60% on completion.",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 0,
+          "requirements": [
+            {
+              "skill_id": 2,
+              "skill_name": "Interior Design",
+              "is_mandatory": false,
+              "min_years": null
+            },
+            {
+              "skill_id": 1,
+              "skill_name": "Carpentry",
+              "is_mandatory": true,
+              "min_years": "2.0"
+            }
+          ],
+          "is_new": true,
+          "distance_km": null,
+          "under_review": false,
+          "created_at": "2026-10-04T21:18:42.180879+05:30"
+        },
+        {
+          "id": 3529,
+          "owner": {
+            "id": 40696,
+            "name": "Omkar Shah"
+          },
+          "title": "Inventory dashboard web app",
+          "description": "Build a stock and sales dashboard for our showroom chain.",
+          "other_info": "",
+          "project_type": "Web Development",
+          "industry": "Retail",
+          "deadline": "2026-12-03",
+          "work_mode": "REMOTE",
+          "location_name": "",
+          "latitude": null,
+          "longitude": null,
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "50.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "120000.00",
+          "currency": "INR",
+          "payment_terms": "",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 3,
+          "requirements": [
+            {
+              "skill_id": 11,
+              "skill_name": "Python",
+              "is_mandatory": true,
+              "min_years": null
+            },
+            {
+              "skill_id": 12,
+              "skill_name": "Django",
+              "is_mandatory": true,
+              "min_years": null
+            },
+            {
+              "skill_id": 13,
+              "skill_name": "React",
+              "is_mandatory": false,
+              "min_years": null
+            }
+          ],
+          "is_new": true,
+          "distance_km": null,
+          "under_review": false,
+          "created_at": "2026-10-04T21:17:10.081162+05:30"
+        },
+        {
+          "id": 3528,
+          "owner": {
+            "id": 40696,
+            "name": "Omkar Shah"
+          },
+          "title": "Showroom interior fit-out",
+          "description": "Fit out a 2,000 sq ft retail showroom in Satellite with custom carpentry.",
+          "other_info": "",
+          "project_type": "Interior Fit-out",
+          "industry": "Retail",
+          "deadline": "2026-11-18",
+          "work_mode": "ONSITE",
+          "location_name": "Satellite, Ahmedabad",
+          "latitude": "23.030000",
+          "longitude": "72.517000",
+          "distance_rule": "FLEXIBLE",
+          "max_distance_km": "25.00",
+          "rising_talent_enabled": true,
+          "payment_amount": "250000.00",
+          "currency": "INR",
+          "payment_terms": "30% on start, 70% on completion.",
+          "terms_and_conditions": "",
+          "status": "ACTIVE",
+          "applicant_count": 37,
+          "requirements": [
+            {
+              "skill_id": 1,
+              "skill_name": "Carpentry",
+              "is_mandatory": true,
+              "min_years": "3.0"
+            },
+            {
+              "skill_id": 2,
+              "skill_name": "Interior Design",
+              "is_mandatory": false,
+              "min_years": "2.0"
+            },
+            {
+              "skill_id": 3,
+              "skill_name": "AutoCAD",
+              "is_mandatory": false,
+              "min_years": null
+            }
+          ],
+          "is_new": true,
+          "distance_km": null,
+          "under_review": false,
+          "created_at": "2026-10-04T21:17:10.072532+05:30"
+        }
+      ]
+    },
+    "total_items": 3
+  },
+  {
+    "section": "5. Posting and managing projects",
+    "title": "Edit a project",
+    "explain": "Send only what changes.",
+    "who": "Client (Omkar)",
+    "method": "PATCH",
+    "path": "/api/projects/4029/",
+    "body": {
+      "payment_amount": "95000"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 4029,
+      "owner": {
+        "id": 40696,
+        "name": "Omkar Shah"
+      },
+      "title": "Office reception desk",
+      "description": "Custom reception desk with storage for a 12-seat office in Navrangpura.",
+      "other_info": "",
+      "project_type": "Interior Fit-out",
+      "industry": "Retail",
+      "deadline": "2026-11-03",
+      "work_mode": "ONSITE",
+      "location_name": "Navrangpura, Ahmedabad",
+      "latitude": "23.036500",
+      "longitude": "72.561100",
+      "distance_rule": "FLEXIBLE",
+      "max_distance_km": "20.00",
+      "rising_talent_enabled": true,
+      "payment_amount": "95000.00",
+      "currency": "INR",
+      "payment_terms": "40% advance, 60% on completion.",
+      "terms_and_conditions": "",
+      "status": "ACTIVE",
+      "applicant_count": 0,
+      "requirements": [
+        {
+          "skill_id": 2,
+          "skill_name": "Interior Design",
+          "is_mandatory": false,
+          "min_years": null
+        },
+        {
+          "skill_id": 1,
+          "skill_name": "Carpentry",
+          "is_mandatory": true,
+          "min_years": "2.0"
+        }
+      ],
+      "is_new": true,
+      "distance_km": null,
+      "under_review": false,
+      "created_at": "2026-10-04T21:18:42.180879+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "5. Posting and managing projects",
+    "title": "Validation error example",
+    "explain": "A 400 lists the problem per field.",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/projects/",
+    "body": {
+      "title": "",
+      "payment_amount": "-5"
+    },
+    "multipart": false,
+    "status": 400,
+    "response": {
+      "title": [
+        "This field may not be blank."
+      ],
+      "description": [
+        "This field is required."
+      ],
+      "project_type": [
+        "This field is required."
+      ],
+      "industry": [
+        "This field is required."
+      ],
+      "work_mode": [
+        "This field is required."
+      ],
+      "payment_amount": [
+        "Ensure this value is greater than or equal to 0."
+      ]
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Apply to a project",
+    "explain": "`quoted_amount` and `timeline_days` are optional. The cover note is checked for scams (outside payment requests, phone numbers); a clearly unsafe note is refused.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/projects/4029/apply/",
+    "body": {
+      "cover_note": "I have built 40+ reception desks. I can start Monday.",
+      "quoted_amount": "88000",
+      "timeline_days": 12
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 44315,
+      "project": 4029,
+      "project_title": "Office reception desk",
+      "status": "PENDING",
+      "cover_note": "I have built 40+ reception desks. I can start Monday.",
+      "quoted_amount": "88000.00",
+      "timeline_days": 12,
+      "outcome": "NONE",
+      "payment_status_note": "",
+      "created_at": "2026-10-04T21:18:42.250375+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Applying twice is refused",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/projects/4029/apply/",
+    "body": {
+      "cover_note": "Again"
+    },
+    "multipart": false,
+    "status": 400,
+    "response": {
+      "detail": "You already applied to this project."
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Pass on a project",
+    "explain": "Hides the project from this user's feed.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/projects/3529/pass/",
+    "body": null,
+    "multipart": false,
+    "status": 204,
+    "response": null,
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "My applications",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/applications/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "count": 42,
+      "next": "http://localhost/api/applications/?page=2",
+      "previous": null,
+      "results": [
+        {
+          "id": 44315,
+          "project": 4029,
+          "project_title": "Office reception desk",
+          "status": "PENDING",
+          "cover_note": "I have built 40+ reception desks. I can start Monday.",
+          "quoted_amount": "88000.00",
+          "timeline_days": 12,
+          "outcome": "NONE",
+          "payment_status_note": "",
+          "created_at": "2026-10-04T21:18:42.250375+05:30"
+        },
+        {
+          "id": 44272,
+          "project": 3528,
+          "project_title": "Showroom interior fit-out",
+          "status": "PENDING",
+          "cover_note": "Varun here. I have relevant experience and can start this week.",
+          "quoted_amount": "237500.00",
+          "timeline_days": 30,
+          "outcome": "NONE",
+          "payment_status_note": "",
+          "created_at": "2026-10-04T21:18:31.167756+05:30"
+        },
+        {
+          "id": 43848,
+          "project": 3602,
+          "project_title": "Past project 73",
+          "status": "ACCEPTED",
+          "cover_note": "Past work",
+          "quoted_amount": null,
+          "timeline_days": null,
+          "outcome": "COMPLETED",
+          "payment_status_note": "",
+          "created_at": "2026-09-01T21:17:13.295889+05:30"
+        }
+      ]
+    },
+    "total_items": 20
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Client marks the application SHORTLISTED",
+    "explain": "`status` is SHORTLISTED, ACCEPTED or REJECTED. The worker is notified.",
+    "who": "Client (Omkar)",
+    "method": "PATCH",
+    "path": "/api/applications/44315/",
+    "body": {
+      "status": "SHORTLISTED"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 44315,
+      "status": "SHORTLISTED"
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Client marks the application ACCEPTED",
+    "explain": "`status` is SHORTLISTED, ACCEPTED or REJECTED. The worker is notified.",
+    "who": "Client (Omkar)",
+    "method": "PATCH",
+    "path": "/api/applications/44315/",
+    "body": {
+      "status": "ACCEPTED"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 44315,
+      "status": "ACCEPTED"
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Add a payment note",
+    "explain": "Either side records what was paid offline (shown in the case timeline if there is a dispute).",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/applications/44315/payment-note/",
+    "body": {
+      "note": "Paid 40% advance (₹38,000) by UPI on Monday."
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "payment_status_note": "Paid 40% advance (₹38,000) by UPI on Monday."
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Finish the project",
+    "explain": "One outcome per accepted application: COMPLETED, ABANDONED or CANCELLED_AFTER_ACCEPT. `delivered_on_time` feeds the worker's on-time rate.",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/projects/4029/complete/",
+    "body": {
+      "outcomes": [
+        {
+          "application_id": 44315,
+          "outcome": "COMPLETED",
+          "delivered_on_time": true
+        }
+      ]
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 4029,
+      "status": "COMPLETED"
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Client reviews the worker",
+    "explain": "Rating 1 to 5. Reviews from more credible reviewers count more.",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/projects/4029/reviews/",
+    "body": {
+      "reviewee_id": 40697,
+      "rating": 5,
+      "comment": "Excellent finish, on time."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 3184,
+      "project": 4029,
+      "project_title": "Office reception desk",
+      "reviewer": 40696,
+      "reviewer_name": "Omkar Shah",
+      "rating": 5,
+      "comment": "Excellent finish, on time.",
+      "created_at": "2026-10-04T21:18:42.364182+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Worker reviews the client",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/projects/4029/reviews/",
+    "body": {
+      "reviewee_id": 40696,
+      "rating": 5,
+      "comment": "Clear brief, paid on time."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 3185,
+      "project": 4029,
+      "project_title": "Office reception desk",
+      "reviewer": 40697,
+      "reviewer_name": "Varun Patel",
+      "rating": 5,
+      "comment": "Clear brief, paid on time.",
+      "created_at": "2026-10-04T21:18:42.384139+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "6. Applying, hiring, finishing and reviews",
+    "title": "Reviews of a profile",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/profiles/40697/reviews/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "count": 41,
+      "next": "http://localhost/api/profiles/40697/reviews/?page=2",
+      "previous": null,
+      "results": [
+        {
+          "id": 3184,
+          "project": 4029,
+          "project_title": "Office reception desk",
+          "reviewer": 40696,
+          "reviewer_name": "Omkar Shah",
+          "rating": 5,
+          "comment": "Excellent finish, on time.",
+          "created_at": "2026-10-04T21:18:42.364182+05:30"
+        },
+        {
+          "id": 2768,
+          "project": 3602,
+          "project_title": "Past project 73",
+          "reviewer": 40698,
+          "reviewer_name": "Client No0",
+          "rating": 5,
+          "comment": "Demo review",
+          "created_at": "2026-09-01T21:17:13.295889+05:30"
+        },
+        {
+          "id": 2775,
+          "project": 3609,
+          "project_title": "Past project 80",
+          "reviewer": 40712,
+          "reviewer_name": "Client No7",
+          "rating": 5,
+          "comment": "Demo review",
+          "created_at": "2026-08-13T21:17:14.492986+05:30"
+        }
+      ]
+    },
+    "total_items": 20
+  },
+  {
+    "section": "7. Ranked applicants (the matching algorithm)",
+    "title": "Ranked applicants (page 1)",
+    "explain": "Only the project owner can see this. Best match first, 20 per page (`?page=2`). Each row has `final_score` (0-100), `reasons` (short plain-English badges to show as chips), `is_rising` (a promising newcomer given a fair chance on page 1), `distance_km`, `eligible` and `conversation_id` (null until a chat is opened).",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/projects/3528/applicants/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "tab": "ranked",
+      "page": 1,
+      "results": [
+        {
+          "application_id": 44272,
+          "applicant": {
+            "id": 40697,
+            "name": "Varun Patel",
+            "avatar_url": "",
+            "work_mode": "BOTH"
+          },
+          "proposal": {
+            "cover_note": "Varun here. I have relevant experience and can start this week.",
+            "quoted_amount": "237500.00",
+            "timeline_days": 30
+          },
+          "status": "PENDING",
+          "final_score": 85.08,
+          "reasons": [
+            "3/3 required skills",
+            "3 verified skills",
+            "4.0 km away"
+          ],
+          "is_rising": false,
+          "distance_km": 3.995283051759483,
+          "eligible": true,
+          "ineligible_reason": "",
+          "scoring": false,
+          "conversation_id": null
+        },
+        {
+          "application_id": 44273,
+          "applicant": {
+            "id": 40723,
+            "name": "Neha Kapadia",
+            "avatar_url": "",
+            "work_mode": "BOTH"
+          },
+          "proposal": {
+            "cover_note": "Neha here. I have relevant experience and can start this week.",
+            "quoted_amount": "250000.00",
+            "timeline_days": 30
+          },
+          "status": "PENDING",
+          "final_score": 84.58,
+          "reasons": [
+            "3/3 required skills",
+            "3 verified skills",
+            "1.5 km away"
+          ],
+          "is_rising": false,
+          "distance_km": 1.498326397021421,
+          "eligible": true,
+          "ineligible_reason": "",
+          "scoring": false,
+          "conversation_id": null
+        },
+        {
+          "application_id": 44285,
+          "applicant": {
+            "id": 40741,
+            "name": "Anvi Konda",
+            "avatar_url": "",
+            "work_mode": "BOTH"
+          },
+          "proposal": {
+            "cover_note": "Anvi here. I have relevant experience and can start this week.",
+            "quoted_amount": "227500.00",
+            "timeline_days": 30
+          },
+          "status": "PENDING",
+          "final_score": 81.62,
+          "reasons": [
+            "3/3 required skills",
+            "3 verified skills",
+            "3.3 km away"
+          ],
+          "is_rising": false,
+          "distance_km": 3.2961089489160904,
+          "eligible": true,
+          "ineligible_reason": "",
+          "scoring": false,
+          "conversation_id": null
+        }
+      ]
+    },
+    "total_items": 20
+  },
+  {
+    "section": "7. Ranked applicants (the matching algorithm)",
+    "title": "Applicants who are not eligible",
+    "explain": "`tab=not_eligible` lists people who fail a hard rule, each with the reason (too far, missing a mandatory skill, remote-only...).",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/projects/3528/applicants/?tab=not_eligible",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "tab": "not_eligible",
+      "page": 1,
+      "results": [
+        {
+          "application_id": 44281,
+          "applicant": {
+            "id": 40736,
+            "name": "Faisal Memon",
+            "avatar_url": "",
+            "work_mode": "BOTH"
+          },
+          "proposal": {
+            "cover_note": "Faisal here. I have relevant experience and can start this week.",
+            "quoted_amount": "250000.00",
+            "timeline_days": 30
+          },
+          "status": "PENDING",
+          "final_score": 73.89,
+          "reasons": [
+            "3/3 required skills",
+            "3 verified skills",
+            "105.4 km away"
+          ],
+          "is_rising": false,
+          "distance_km": 105.37551232922515,
+          "eligible": false,
+          "ineligible_reason": "Beyond the project's maximum distance",
+          "scoring": false,
+          "conversation_id": null
+        },
+        {
+          "application_id": 44282,
+          "applicant": {
+            "id": 40737,
+            "name": "Rekha Nair",
+            "avatar_url": "",
+            "work_mode": "REMOTE"
+          },
+          "proposal": {
+            "cover_note": "Rekha here. I have relevant experience and can start this week.",
+            "quoted_amount": "250000.00",
+            "timeline_days": 30
+          },
+          "status": "PENDING",
+          "final_score": 42.52,
+          "reasons": [
+            "1/3 required skills",
+            "3 verified skills",
+            "4.5★ from 14 projects"
+          ],
+          "is_rising": false,
+          "distance_km": null,
+          "eligible": false,
+          "ineligible_reason": "Works remotely only",
+          "scoring": false,
+          "conversation_id": null
+        },
+        {
+          "application_id": 44283,
+          "applicant": {
+            "id": 40738,
+            "name": "Manoj Kumar",
+            "avatar_url": "",
+            "work_mode": "BOTH"
+          },
+          "proposal": {
+            "cover_note": "Manoj here. I have relevant experience and can start this week.",
+            "quoted_amount": "250000.00",
+            "timeline_days": 30
+          },
+          "status": "PENDING",
+          "final_score": 38.45,
+          "reasons": [
+            "2/3 required skills",
+            "New to the platform"
+          ],
+          "is_rising": false,
+          "distance_km": null,
+          "eligible": false,
+          "ineligible_reason": "Missing a mandatory skill",
+          "scoring": false,
+          "conversation_id": null
+        }
+      ]
+    },
+    "total_items": 3
+  },
+  {
+    "section": "7. Ranked applicants (the matching algorithm)",
+    "title": "Applicants still being scored",
+    "explain": "`tab=scoring`: new applications are scored within seconds.",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/projects/3528/applicants/?tab=scoring",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "tab": "scoring",
+      "page": 1,
+      "results": []
+    },
+    "total_items": 0
+  },
+  {
+    "section": "7. Ranked applicants (the matching algorithm)",
+    "title": "Filter by status",
+    "explain": "`status=SHORTLISTED` (or ACCEPTED, REJECTED).",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/projects/3528/applicants/?status=SHORTLISTED",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "tab": "status",
+      "page": 1,
+      "results": []
+    },
+    "total_items": 0
+  },
+  {
+    "section": "7. Ranked applicants (the matching algorithm)",
+    "title": "Why is this person ranked here?",
+    "explain": "Full score breakdown for one applicant: every component (fit, reputation, proximity, verification, proposal, responsiveness) with its value.",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/projects/3528/applicants/44272/score/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "application_id": 44272,
+      "eligible": true,
+      "ineligible_reason": "",
+      "is_rising": false,
+      "fit": 1.0,
+      "reputation": 0.963177111580819,
+      "proximity": 0.4497530564212546,
+      "verification": 0.5,
+      "proposal": 1.0,
+      "responsiveness": 0.6,
+      "bonus": 1.2493900951088486,
+      "penalty": 0.0,
+      "dampener": 0.0,
+      "final_score": 85.08,
+      "distance_km": 3.995283051759483,
+      "reasons": [
+        "3/3 required skills",
+        "3 verified skills",
+        "4.0 km away"
+      ],
+      "config_version": 1,
+      "scored_at": "2026-10-04T21:18:33.024869+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "7. Ranked applicants (the matching algorithm)",
+    "title": "Recalculate scores",
+    "explain": "Owner-only. Normally not needed; scores refresh automatically.",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/projects/3528/rescore/",
+    "body": null,
+    "multipart": false,
+    "status": 202,
+    "response": {
+      "status": "scheduled"
+    },
+    "total_items": null
+  },
+  {
+    "section": "7. Ranked applicants (the matching algorithm)",
+    "title": "Public profile",
+    "explain": "What clients see about a worker: rating, completed projects, verified badges, skills.",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/profiles/40697/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 40697,
+      "name": "Varun Patel",
+      "avatar_url": "",
+      "bio": "",
+      "company_name": "",
+      "work_mode": "BOTH",
+      "member_since": "2026-10-04T21:17:10.087014+05:30",
+      "rating": 4.8,
+      "completed_projects": 40,
+      "review_count": 40,
+      "skills": [
+        {
+          "skill_id": 3,
+          "name": "AutoCAD",
+          "years_experience": "5.0",
+          "level": "PLATFORM"
+        },
+        {
+          "skill_id": 1,
+          "name": "Carpentry",
+          "years_experience": "8.0",
+          "level": "PLATFORM"
+        },
+        {
+          "skill_id": 2,
+          "name": "Interior Design",
+          "years_experience": "6.0",
+          "level": "PLATFORM"
+        }
+      ],
+      "badges": [],
+      "fmc_statement": "Verified by Find My Co-worker staff against the issuer or past client."
+    },
+    "total_items": null
+  },
+  {
+    "section": "8. Chat",
+    "title": "Open the chat for an application",
+    "explain": "Returns the conversation id (creates it the first time). Only the client and the applicant can chat.",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/applications/44315/chat/",
+    "body": null,
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "conversation_id": 16
+    },
+    "total_items": null
+  },
+  {
+    "section": "8. Chat",
+    "title": "Send a message",
+    "explain": "Text up to 5000 characters. Messages asking for payment outside the platform get `risk_decision: WARN` and the conversation shows a safety banner.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/conversations/16/messages/",
+    "body": {
+      "body": "I will bring samples on Monday at 10."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 21,
+      "conversation": 16,
+      "sender": 40697,
+      "sender_name": "Varun Patel",
+      "body": "I will bring samples on Monday at 10.",
+      "has_attachment": false,
+      "attachment_name": "",
+      "risk_decision": "ALLOW",
+      "created_at": "2026-10-04T21:18:42.806921+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "8. Chat",
+    "title": "Send a file",
+    "explain": "multipart/form-data with field `attachment` (pdf, jpg, png, webp; max 10 MB). `body` is optional.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/conversations/16/messages/",
+    "body": {
+      "body": "Design sketch attached.",
+      "attachment": "<file: sketch.pdf>"
+    },
+    "multipart": true,
+    "status": 201,
+    "response": {
+      "id": 22,
+      "conversation": 16,
+      "sender": 40697,
+      "sender_name": "Varun Patel",
+      "body": "Design sketch attached.",
+      "has_attachment": true,
+      "attachment_name": "sketch.pdf",
+      "risk_decision": "ALLOW",
+      "created_at": "2026-10-04T21:18:42.820093+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "8. Chat",
+    "title": "Read messages",
+    "explain": "Newest first, cursor pages: follow `next` for older messages.",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/conversations/16/messages/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "id": 22,
+          "conversation": 16,
+          "sender": 40697,
+          "sender_name": "Varun Patel",
+          "body": "Design sketch attached.",
+          "has_attachment": true,
+          "attachment_name": "sketch.pdf",
+          "risk_decision": "ALLOW",
+          "created_at": "2026-10-04T21:18:42.820093+05:30"
+        },
+        {
+          "id": 21,
+          "conversation": 16,
+          "sender": 40697,
+          "sender_name": "Varun Patel",
+          "body": "I will bring samples on Monday at 10.",
+          "has_attachment": false,
+          "attachment_name": "",
+          "risk_decision": "ALLOW",
+          "created_at": "2026-10-04T21:18:42.806921+05:30"
+        }
+      ]
+    },
+    "total_items": 2
+  },
+  {
+    "section": "8. Chat",
+    "title": "Download a file right after upload",
+    "explain": "Every upload is virus-scanned first (a few seconds). Until then the download answers this 400; show 'Checking file…' and retry.",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/messages/22/attachment/",
+    "body": null,
+    "multipart": false,
+    "status": 400,
+    "response": {
+      "detail": "This file is still being checked for viruses. Try again in a minute."
+    },
+    "total_items": null
+  },
+  {
+    "section": "8. Chat",
+    "title": "Mark the conversation as read",
+    "explain": "Resets the unread counter.",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/conversations/16/read/",
+    "body": null,
+    "multipart": false,
+    "status": 204,
+    "response": null,
+    "total_items": null
+  },
+  {
+    "section": "8. Chat",
+    "title": "My conversations",
+    "explain": "With `unread_count` and `last_message_at`.",
+    "who": "Client (Omkar)",
+    "method": "GET",
+    "path": "/api/conversations/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "count": 1,
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "conversation_id": 16,
+          "kind": "DIRECT",
+          "name": "Varun Patel",
+          "member_names": [
+            "Varun Patel"
+          ],
+          "unread_count": 0,
+          "last_message_at": "2026-10-04T21:18:42.820093+05:30",
+          "application_id": 44315,
+          "safety_warning": null
+        }
+      ]
+    },
+    "total_items": 1
+  },
+  {
+    "section": "8. Chat",
+    "title": "Create a group chat",
+    "explain": "`member_ids` are profile ids of people you have worked with.",
+    "who": "Client (Omkar)",
+    "method": "POST",
+    "path": "/api/conversations/",
+    "body": {
+      "name": "Reception desk team",
+      "member_ids": [
+        40697
+      ]
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "conversation_id": 17
+    },
+    "total_items": null
+  },
+  {
+    "section": "9. Notifications",
+    "title": "My notifications",
+    "explain": "Filters: `is_read=true|false`, `category` (SECURITY, BILLING, MARKETPLACE, CHAT, VERIFICATION, CASE, PRIVACY, ANNOUNCEMENT). New ones also arrive live over the WebSocket.",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/notifications/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "next": "http://localhost/api/notifications/?cursor=cD0yMDI2LTEwLTA0KzE1JTNBNDclM0ExNi41Mjc0NzclMkIwMCUzQTAw",
+      "previous": null,
+      "results": [
+        {
+          "id": 6998,
+          "category": "MARKETPLACE",
+          "title": "New review",
+          "body": "You received a review on Office reception desk.",
+          "data": {
+            "review_id": 3184
+          },
+          "is_read": false,
+          "read_at": null,
+          "created_at": "2026-10-04T21:18:42.368222+05:30"
+        },
+        {
+          "id": 6997,
+          "category": "MARKETPLACE",
+          "title": "Application update",
+          "body": "Your application to Office reception desk is now accepted.",
+          "data": {
+            "application_id": 44315
+          },
+          "is_read": false,
+          "read_at": null,
+          "created_at": "2026-10-04T21:18:42.327226+05:30"
+        },
+        {
+          "id": 6996,
+          "category": "MARKETPLACE",
+          "title": "Application update",
+          "body": "Your application to Office reception desk is now shortlisted.",
+          "data": {
+            "application_id": 44315
+          },
+          "is_read": false,
+          "read_at": null,
+          "created_at": "2026-10-04T21:18:42.308997+05:30"
+        }
+      ]
+    },
+    "total_items": 20
+  },
+  {
+    "section": "9. Notifications",
+    "title": "Mark some as read",
+    "explain": "Send `ids`, or send `{}` to mark everything read.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/notifications/read/",
+    "body": {
+      "ids": [
+        6998
+      ]
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "updated": 1
+    },
+    "total_items": null
+  },
+  {
+    "section": "9. Notifications",
+    "title": "Unread only",
+    "explain": "",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/notifications/?is_read=false&category=MARKETPLACE",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "next": "http://localhost/api/notifications/?category=MARKETPLACE&cursor=cD0yMDI2LTEwLTA0KzE1JTNBNDclM0ExNi4zNTQ5MDAlMkIwMCUzQTAw&is_read=false",
+      "previous": null,
+      "results": [
+        {
+          "id": 6997,
+          "category": "MARKETPLACE",
+          "title": "Application update",
+          "body": "Your application to Office reception desk is now accepted.",
+          "data": {
+            "application_id": 44315
+          },
+          "is_read": false,
+          "read_at": null,
+          "created_at": "2026-10-04T21:18:42.327226+05:30"
+        },
+        {
+          "id": 6996,
+          "category": "MARKETPLACE",
+          "title": "Application update",
+          "body": "Your application to Office reception desk is now shortlisted.",
+          "data": {
+            "application_id": 44315
+          },
+          "is_read": false,
+          "read_at": null,
+          "created_at": "2026-10-04T21:18:42.308997+05:30"
+        },
+        {
+          "id": 6133,
+          "category": "MARKETPLACE",
+          "title": "New review",
+          "body": "You received a review on Past project 100.",
+          "data": {
+            "review_id": 2795
+          },
+          "is_read": false,
+          "read_at": null,
+          "created_at": "2026-10-04T21:17:17.983206+05:30"
+        }
+      ]
+    },
+    "total_items": 20
+  },
+  {
+    "section": "9. Notifications",
+    "title": "My notification settings",
+    "explain": "In-app is always on. Mandatory categories (security, billing, cases, privacy) cannot be switched off.",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/me/notification-preferences/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "category": "SECURITY",
+        "in_app": true,
+        "realtime": true,
+        "sms": true,
+        "mandatory": true
+      },
+      {
+        "category": "BILLING",
+        "in_app": true,
+        "realtime": true,
+        "sms": true,
+        "mandatory": true
+      },
+      {
+        "category": "MARKETPLACE",
+        "in_app": true,
+        "realtime": true,
+        "sms": true,
+        "mandatory": false
+      }
+    ],
+    "total_items": 8
+  },
+  {
+    "section": "9. Notifications",
+    "title": "Change notification settings",
+    "explain": "Send a list with one item per category you change.",
+    "who": "Worker (Varun)",
+    "method": "PATCH",
+    "path": "/api/me/notification-preferences/",
+    "body": [
+      {
+        "category": "MARKETPLACE",
+        "sms": false,
+        "realtime": true
+      }
+    ],
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "category": "SECURITY",
+        "in_app": true,
+        "realtime": true,
+        "sms": true,
+        "mandatory": true
+      },
+      {
+        "category": "BILLING",
+        "in_app": true,
+        "realtime": true,
+        "sms": true,
+        "mandatory": true
+      },
+      {
+        "category": "MARKETPLACE",
+        "in_app": true,
+        "realtime": true,
+        "sms": false,
+        "mandatory": false
+      }
+    ],
+    "total_items": 8
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "Add a credential",
+    "explain": "multipart/form-data. `kind` is DEGREE, CERTIFICATE or PROJECT. `document` (pdf/jpg/png/webp, max 10 MB) and `skill_ids` are optional. With a document the level becomes DOCUMENT.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/credentials/",
+    "body": {
+      "kind": "CERTIFICATE",
+      "title": "Diploma in Interior Design",
+      "issuer": "CEPT University",
+      "year": "2018",
+      "document": "<file: diploma.pdf>"
+    },
+    "multipart": true,
+    "status": 201,
+    "response": {
+      "id": 23,
+      "kind": "CERTIFICATE",
+      "title": "Diploma in Interior Design",
+      "issuer": "CEPT University",
+      "year": 2018,
+      "reference_contact": "",
+      "link": "",
+      "has_document": true,
+      "skill_ids": [],
+      "level": "DOCUMENT",
+      "badge": "NONE",
+      "verified_at": null,
+      "revoked_at": null,
+      "open_case_status": null
+    },
+    "total_items": null
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "My credentials",
+    "explain": "`open_case_status` shows a running verification.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/credentials/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 23,
+        "kind": "CERTIFICATE",
+        "title": "Diploma in Interior Design",
+        "issuer": "CEPT University",
+        "year": 2018,
+        "reference_contact": "",
+        "link": "",
+        "has_document": true,
+        "skill_ids": [],
+        "level": "DOCUMENT",
+        "badge": "NONE",
+        "verified_at": null,
+        "revoked_at": null,
+        "open_case_status": null
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "Edit a credential",
+    "explain": "Verified credentials cannot be edited.",
+    "who": "New user (Asha)",
+    "method": "PATCH",
+    "path": "/api/credentials/23/",
+    "body": {
+      "title": "PG Diploma in Interior Design"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 23,
+      "kind": "CERTIFICATE",
+      "title": "PG Diploma in Interior Design",
+      "issuer": "CEPT University",
+      "year": 2018,
+      "reference_contact": "",
+      "link": "",
+      "has_document": true,
+      "skill_ids": [],
+      "level": "DOCUMENT",
+      "badge": "NONE",
+      "verified_at": null,
+      "revoked_at": null,
+      "open_case_status": null
+    },
+    "total_items": null
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "Download my document",
+    "explain": "Like chat files, documents are virus-scanned before download.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/credentials/23/document/",
+    "body": null,
+    "multipart": false,
+    "status": 400,
+    "response": {
+      "detail": "This file is still being checked for viruses. Try again in a minute."
+    },
+    "total_items": null
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "Ask the team to verify it",
+    "explain": "Uses the Insured+ quota if any, otherwise returns a `checkout` to pay for the check (same flow as plans).",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/credentials/23/verify/",
+    "body": null,
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "case": {
+        "id": 22,
+        "credential": 23,
+        "method": "MANUAL",
+        "status": "AWAITING_PAYMENT",
+        "funding": "PURCHASE",
+        "decided_at": null,
+        "outcome_note": ""
+      },
+      "checkout": {
+        "provider": "dummy",
+        "order_id": "dummy_order_pur_9",
+        "amount": "999.00",
+        "currency": "INR"
+      }
+    },
+    "total_items": null
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "DigiLocker: start",
+    "explain": "Free, instant verification of government-issued documents. Send the user to `redirect_url`; DigiLocker sends them back to your page with `?code=...`.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/verification/digilocker/start/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "redirect_url": "https://digilocker.invalid/authorize?state=40787"
+    },
+    "total_items": null
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "DigiLocker: read the documents",
+    "explain": "Post the `code`. Returns a short-lived `token` and the documents found. Show them as a checklist.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/verification/digilocker/callback/",
+    "body": {
+      "code": "demo-code:Asha Iyer"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "token": "ma0AjvUqXjMox1sM-zLDE9KOWtfV3IQU",
+      "documents": [
+        {
+          "doc_id": "DL-DEGREE",
+          "kind": "DEGREE",
+          "title": "B.Tech Civil Engineering",
+          "issuer": "Gujarat Technological University",
+          "year": 2019,
+          "holder_name": "Asha Iyer"
+        },
+        {
+          "doc_id": "DL-XII",
+          "kind": "CERTIFICATE",
+          "title": "Class XII Marksheet",
+          "issuer": "GSHSEB",
+          "year": 2015,
+          "holder_name": "Asha Iyer"
+        },
+        {
+          "doc_id": "DL-OTHER",
+          "kind": "CERTIFICATE",
+          "title": "Diploma in Design",
+          "issuer": "NID",
+          "year": 2018,
+          "holder_name": "Someone Else"
+        }
+      ]
+    },
+    "total_items": null
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "DigiLocker: import the chosen documents",
+    "explain": "Imported documents become CONFIRMED credentials if the name matches the KYC name.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/verification/digilocker/import/",
+    "body": {
+      "token": "ma0AjvUqXjMox1sM-zLDE9KOWtfV3IQU",
+      "doc_ids": [
+        "DL-DEGREE",
+        "DL-XII",
+        "DL-OTHER"
+      ]
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "imported": [
+        24,
+        25
+      ],
+      "refused": [
+        "DL-OTHER"
+      ]
+    },
+    "total_items": null
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "Take a skill test",
+    "explain": "Returns the test in `assessment` (open `test_url` when it is set) and a `checkout` if the test must be paid. Passing marks the skill ASSESSED for a year.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/assessments/",
+    "body": {
+      "skill_id": 2
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "assessment": {
+        "id": 33,
+        "skill": 2,
+        "skill_name": "Interior Design",
+        "status": "AWAITING_PAYMENT",
+        "test_url": "",
+        "score": null,
+        "passed": null,
+        "completed_at": null,
+        "valid_until": null,
+        "funding": "PURCHASE"
+      },
+      "checkout": {
+        "provider": "dummy",
+        "order_id": "dummy_order_pur_10",
+        "amount": "499.00",
+        "currency": "INR"
+      }
+    },
+    "total_items": null
+  },
+  {
+    "section": "10. Verification (credentials, DigiLocker, skill tests)",
+    "title": "My skill tests",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/assessments/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 33,
+        "skill": 2,
+        "skill_name": "Interior Design",
+        "status": "AWAITING_PAYMENT",
+        "test_url": "",
+        "score": null,
+        "passed": null,
+        "completed_at": null,
+        "valid_until": null,
+        "funding": "PURCHASE"
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "11. Safety (reports, strikes, appeals)",
+    "title": "Report someone",
+    "explain": "`content_type` is PROFILE, PROJECT, APPLICATION or MESSAGE and `object_id` the id of that item. `reason` is SCAM, SPAM, FAKE_PROFILE, ABUSE or OTHER.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/reports/",
+    "body": {
+      "target_profile_id": 40739,
+      "content_type": "PROFILE",
+      "reason": "SCAM",
+      "details": "Asked for a registration fee on WhatsApp."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 6,
+      "status": "OPEN"
+    },
+    "total_items": null
+  },
+  {
+    "section": "11. Safety (reports, strikes, appeals)",
+    "title": "My strikes",
+    "explain": "Warnings and restrictions on the account, with appeal status.",
+    "who": "Worker with a strike (Rohan)",
+    "method": "GET",
+    "path": "/api/me/strikes/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 21,
+        "level": "RESTRICTION",
+        "reason": "Repeated no-shows",
+        "expires_at": "2026-07-10T21:17:33.998637+05:30",
+        "is_active": false,
+        "created_at": "2026-06-26T21:17:33.998637+05:30",
+        "appeal_status": null
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "11. Safety (reports, strikes, appeals)",
+    "title": "Appeal a strike",
+    "explain": "Once per strike, within 14 days. This demo strike is older, so you see the refusal message.",
+    "who": "Worker with a strike (Rohan)",
+    "method": "POST",
+    "path": "/api/strikes/21/appeal/",
+    "body": {
+      "text": "The client cancelled; I was not a no-show. I have the chat to prove it."
+    },
+    "multipart": false,
+    "status": 400,
+    "response": {
+      "detail": "The 14-day appeal window has passed."
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "My consents",
+    "explain": "Current choice per purpose.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/me/consents/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "ACCOUNT": true,
+      "MARKETPLACE": true,
+      "LOCATION": true,
+      "VERIFICATION": false,
+      "ANALYTICS": false,
+      "MARKETING": false
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Change optional consents",
+    "explain": "Turning LOCATION off deletes the user's work areas. ACCOUNT and MARKETPLACE cannot be turned off (that means deleting the account).",
+    "who": "New user (Asha)",
+    "method": "PATCH",
+    "path": "/api/me/consents/",
+    "body": {
+      "consents": {
+        "MARKETING": true,
+        "LOCATION": true
+      }
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "ACCOUNT": true,
+      "MARKETPLACE": true,
+      "LOCATION": true,
+      "VERIFICATION": false,
+      "ANALYTICS": false,
+      "MARKETING": true
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Save a nominee",
+    "explain": "Who may act for the user in case of death or incapacity.",
+    "who": "New user (Asha)",
+    "method": "PUT",
+    "path": "/api/me/nominee/",
+    "body": {
+      "name": "Ravi Iyer",
+      "relation": "Brother",
+      "contact": "ravi@example.com"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "name": "Ravi Iyer",
+      "relation": "Brother",
+      "contact": "ravi@example.com"
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "My nominee",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/me/nominee/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "name": "Ravi Iyer",
+      "relation": "Brother",
+      "contact": "ravi@example.com"
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Download all my data (request)",
+    "explain": "Builds a ZIP in the background (status RECEIVED, then COMPLETED with `download_ready: true`). Once per 30 days.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/privacy/requests/",
+    "body": {
+      "kind": "ACCESS"
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 31,
+      "kind": "ACCESS",
+      "status": "RECEIVED",
+      "details": "",
+      "due_at": "2026-11-03T21:18:43.074931+05:30",
+      "grace_ends_at": null,
+      "resolution": "",
+      "result_expires_at": null,
+      "download_ready": false,
+      "created_at": "2026-10-04T21:18:43.075192+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Download the export",
+    "explain": "Needs a Google sign-in within the last 10 minutes. Until the ZIP is ready you get this message.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/privacy/requests/31/download/",
+    "body": null,
+    "multipart": false,
+    "status": 400,
+    "response": {
+      "detail": "This export is not ready."
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Send a grievance",
+    "explain": "Free text to the grievance officer. Also kind CORRECTION.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/privacy/requests/",
+    "body": {
+      "kind": "GRIEVANCE",
+      "details": "I was charged twice for one plan."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 32,
+      "kind": "GRIEVANCE",
+      "status": "RECEIVED",
+      "details": "I was charged twice for one plan.",
+      "due_at": "2026-11-03T21:18:43.090593+05:30",
+      "grace_ends_at": null,
+      "resolution": "",
+      "result_expires_at": null,
+      "download_ready": false,
+      "created_at": "2026-10-04T21:18:43.090802+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "My privacy requests",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/privacy/requests/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 32,
+        "kind": "GRIEVANCE",
+        "status": "RECEIVED",
+        "details": "I was charged twice for one plan.",
+        "due_at": "2026-11-03T21:18:43.090593+05:30",
+        "grace_ends_at": null,
+        "resolution": "",
+        "result_expires_at": null,
+        "download_ready": false,
+        "created_at": "2026-10-04T21:18:43.090802+05:30"
+      },
+      {
+        "id": 31,
+        "kind": "ACCESS",
+        "status": "RECEIVED",
+        "details": "",
+        "due_at": "2026-11-03T21:18:43.074931+05:30",
+        "grace_ends_at": null,
+        "resolution": "",
+        "result_expires_at": null,
+        "download_ready": false,
+        "created_at": "2026-10-04T21:18:43.075192+05:30"
+      }
+    ],
+    "total_items": 2
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Delete my account",
+    "explain": "Needs a fresh Google sign-in (last 10 minutes). The account is switched off at once and erased after 30 days. The response clears the sign-in cookies; send the user to a goodbye page.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/privacy/requests/",
+    "body": {
+      "kind": "ERASURE",
+      "details": "Please delete my account."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 33,
+      "kind": "ERASURE",
+      "status": "RECEIVED",
+      "details": "Please delete my account.",
+      "due_at": "2026-11-03T21:18:43.104660+05:30",
+      "grace_ends_at": "2026-11-03T21:18:43.104660+05:30",
+      "resolution": "",
+      "result_expires_at": null,
+      "download_ready": false,
+      "created_at": "2026-10-04T21:18:43.105216+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Signing in again during the 30 days",
+    "explain": "The user can sign in again; `erasure_pending` is true and every page except cancel is refused. Show a 'Cancel deletion' button.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/auth/dev-login/",
+    "body": {
+      "email": "asha.newuser@demo.fmc.local"
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "profile": {
+        "id": 40787,
+        "email": "asha.newuser@demo.fmc.local",
+        "first_name": "Asha",
+        "last_name": "Iyer",
+        "avatar_url": "",
+        "bio": "Interior designer, 6 years.",
+        "company_name": "",
+        "work_mode": "BOTH",
+        "phone": "+919876501234",
+        "kyc_status": "VERIFIED",
+        "gstin": "24AAACF1234A1ZL",
+        "standing": "NORMAL",
+        "restricted_until": null
+      },
+      "phone_verified": true,
+      "kyc_status": "VERIFIED",
+      "has_active_plan": true,
+      "consent_required": false,
+      "notice": null,
+      "erasure_pending": true
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Other pages while deletion is pending",
+    "explain": "",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/auth/me/",
+    "body": null,
+    "multipart": false,
+    "status": 403,
+    "response": {
+      "detail": "Your account is scheduled for deletion. Cancel the deletion request to continue."
+    },
+    "total_items": null
+  },
+  {
+    "section": "12. Privacy and my data",
+    "title": "Cancel the deletion",
+    "explain": "Everything works again after this.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/privacy/requests/33/cancel/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 33,
+      "kind": "ERASURE",
+      "status": "CANCELLED",
+      "details": "Please delete my account.",
+      "due_at": "2026-11-03T21:18:43.104660+05:30",
+      "grace_ends_at": "2026-11-03T21:18:43.104660+05:30",
+      "resolution": "Cancelled by the user during the grace period.",
+      "result_expires_at": null,
+      "download_ready": false,
+      "created_at": "2026-10-04T21:18:43.105216+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "My cases",
+    "explain": "Cases I opened, and disputes opened against me.",
+    "who": "Insured client (Kavita)",
+    "method": "GET",
+    "path": "/api/cases/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 23,
+        "number": "CASE-2026-000018",
+        "kind": "CLAIM",
+        "status": "DECIDED",
+        "category": "ADVANCE_FEE_FRAUD",
+        "incident_date": "2026-10-04",
+        "amount_involved": "40000.00",
+        "summary": "After I accepted his proposal he asked for an advance for material on UPI. I paid 40,000 rupees and since then he does not answer calls or messages and his number is switched off.",
+        "complainant_name": "Kavita Shah",
+        "respondent_name": "Sameer Two",
+        "outcome": "CLAIM_APPROVED",
+        "outcome_reason": "UPI reference matches the bank statement; fraud confirmed in the linked case.",
+        "decided_at": "2026-10-04T21:18:34.157120+05:30",
+        "created_at": "2026-10-04T21:18:33.756554+05:30"
+      },
+      {
+        "id": 22,
+        "number": "CASE-2026-000017",
+        "kind": "SCAM",
+        "status": "DECIDED",
+        "category": "ADVANCE_FEE_FRAUD",
+        "incident_date": "2026-10-04",
+        "amount_involved": "40000.00",
+        "summary": "After I accepted his proposal he asked for an advance for material on UPI. I paid 40,000 rupees and since then he does not answer calls or messages and his number is switched off.",
+        "complainant_name": "Kavita Shah",
+        "respondent_name": "Sameer Two",
+        "outcome": "FRAUD_CONFIRMED",
+        "outcome_reason": "Advance taken, then contact cut; second account on the same device.",
+        "decided_at": "2026-10-04T21:18:33.857594+05:30",
+        "created_at": "2026-10-04T21:18:33.656845+05:30"
+      }
+    ],
+    "total_items": 2
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Case details",
+    "explain": "Status, decision, statements, my evidence and the timeline events I may see.",
+    "who": "Insured client (Kavita)",
+    "method": "GET",
+    "path": "/api/cases/23/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "case": {
+        "id": 23,
+        "number": "CASE-2026-000018",
+        "kind": "CLAIM",
+        "status": "DECIDED",
+        "category": "ADVANCE_FEE_FRAUD",
+        "incident_date": "2026-10-04",
+        "amount_involved": "40000.00",
+        "summary": "After I accepted his proposal he asked for an advance for material on UPI. I paid 40,000 rupees and since then he does not answer calls or messages and his number is switched off.",
+        "complainant_name": "Kavita Shah",
+        "respondent_name": "Sameer Two",
+        "outcome": "CLAIM_APPROVED",
+        "outcome_reason": "UPI reference matches the bank statement; fraud confirmed in the linked case.",
+        "decided_at": "2026-10-04T21:18:34.157120+05:30",
+        "created_at": "2026-10-04T21:18:33.756554+05:30"
+      },
+      "statements": [],
+      "evidence": [
+        {
+          "id": 10,
+          "kind": "PAYMENT_PROOF",
+          "file_name": "upi-receipt.pdf",
+          "link": "",
+          "text": "",
+          "transaction_ref": "UPI-DEMO-552190",
+          "sha256": "d7dd0115be8b79ae057b3f6ca0fcee578085ba6919dcb70e8643a2aff537d9b5",
+          "created_at": "2026-10-04T21:18:33.762709+05:30"
+        }
+      ],
+      "events": [
+        {
+          "kind": "OPENED",
+          "data": {
+            "kind": "CLAIM",
+            "priority": "CRITICAL"
+          },
+          "created_at": "2026-10-04T21:18:33.757307+05:30"
+        },
+        {
+          "kind": "EVIDENCE_ADDED",
+          "data": {
+            "sha256": "d7dd0115be8b79ae057b3f6ca0fcee578085ba6919dcb70e8643a2aff537d9b5",
+            "evidence_id": 10
+          },
+          "created_at": "2026-10-04T21:18:33.763516+05:30"
+        },
+        {
+          "kind": "STATUS_DECISION_PENDING",
+          "data": {
+            "proposed": "CLAIM_APPROVED"
+          },
+          "created_at": "2026-10-04T21:18:34.110121+05:30"
+        }
+      ]
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Claim payout and bank details",
+    "explain": "After a claim is approved the claimant adds a UPI id or bank account here (`GET` shows payout status).",
+    "who": "Insured client (Kavita)",
+    "method": "GET",
+    "path": "/api/cases/23/claim/beneficiary/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": [
+      {
+        "id": 5,
+        "amount": "40000.00",
+        "currency": "INR",
+        "status": "PAID",
+        "masked_account": "ka***@okaxis",
+        "paid_at": "2026-10-04T21:18:34.214699+05:30",
+        "created_at": "2026-10-04T21:18:34.168919+05:30"
+      }
+    ],
+    "total_items": 1
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Open a dispute",
+    "explain": "Only about an ACCEPTED application, within 30 days of finishing. `kind` DISPUTE needs `application_id`; `kind` SCAM needs `respondent_id`. Summary at least 100 characters. Categories: NON_PAYMENT, NON_DELIVERY, QUALITY, SCOPE, CONDUCT, ADVANCE_FEE_FRAUD, IMPERSONATION, FAKE_PROJECT, PHISHING, OTHER.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/cases/",
+    "body": {
+      "kind": "DISPUTE",
+      "category": "NON_PAYMENT",
+      "application_id": 44315,
+      "incident_date": "2026-10-04",
+      "amount_involved": "50000.00",
+      "summary": "The desk was delivered and installed on time. The client has paid only the advance and is not answering about the remaining 50,000 rupees."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 26,
+      "number": "CASE-2026-000021",
+      "kind": "DISPUTE",
+      "status": "TRIAGE",
+      "category": "NON_PAYMENT",
+      "incident_date": "2026-10-04",
+      "amount_involved": "50000.00",
+      "summary": "The desk was delivered and installed on time. The client has paid only the advance and is not answering about the remaining 50,000 rupees.",
+      "complainant_name": "Varun Patel",
+      "respondent_name": "Omkar Shah",
+      "outcome": "",
+      "outcome_reason": "",
+      "decided_at": null,
+      "created_at": "2026-10-04T21:18:43.181900+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Add a statement",
+    "explain": "Text for the investigator. The other party sees statements in disputes.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/cases/26/statements/",
+    "body": {
+      "body": "Photos of the installed desk attached."
+    },
+    "multipart": false,
+    "status": 201,
+    "response": {
+      "id": 11,
+      "body": "Photos of the installed desk attached.",
+      "created_at": "2026-10-04T21:18:43.213058+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Add evidence",
+    "explain": "multipart/form-data: `kind` FILE, LINK, TEXT or PAYMENT_PROOF, plus `file`, `link` or `text`. PAYMENT_PROOF also needs `transaction_ref` (UPI or bank reference). Max 30 items.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/cases/26/evidence/",
+    "body": {
+      "kind": "PAYMENT_PROOF",
+      "transaction_ref": "UPI-77881234",
+      "file": "<file: advance.pdf>"
+    },
+    "multipart": true,
+    "status": 201,
+    "response": {
+      "id": 11,
+      "kind": "PAYMENT_PROOF",
+      "file_name": "advance.pdf",
+      "link": "",
+      "text": "",
+      "transaction_ref": "UPI-77881234",
+      "sha256": "d7dd0115be8b79ae057b3f6ca0fcee578085ba6919dcb70e8643a2aff537d9b5",
+      "created_at": "2026-10-04T21:18:43.232462+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Download evidence",
+    "explain": "Like every upload, evidence is virus-scanned first; right after upload you get this message, a few seconds later the file.",
+    "who": "Worker (Varun)",
+    "method": "GET",
+    "path": "/api/cases/26/evidence/11/file/",
+    "body": null,
+    "multipart": false,
+    "status": 400,
+    "response": {
+      "detail": "This file is still being checked for viruses. Try again in a minute."
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Withdraw my case",
+    "explain": "Only the person who opened it, before a decision.",
+    "who": "Worker (Varun)",
+    "method": "POST",
+    "path": "/api/cases/26/withdraw/",
+    "body": null,
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 26,
+      "number": "CASE-2026-000021",
+      "kind": "DISPUTE",
+      "status": "CLOSED",
+      "category": "NON_PAYMENT",
+      "incident_date": "2026-10-04",
+      "amount_involved": "50000.00",
+      "summary": "The desk was delivered and installed on time. The client has paid only the advance and is not answering about the remaining 50,000 rupees.",
+      "complainant_name": "Varun Patel",
+      "respondent_name": "Omkar Shah",
+      "outcome": "WITHDRAWN",
+      "outcome_reason": "",
+      "decided_at": null,
+      "created_at": "2026-10-04T21:18:43.181900+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Appeal a decision",
+    "explain": "Once, within 7 days of the decision, by either party in a dispute.",
+    "who": "Client in a dispute (Dinesh)",
+    "method": "POST",
+    "path": "/api/cases/24/appeal/",
+    "body": {
+      "text": "I paid part of the amount in cash."
+    },
+    "multipart": false,
+    "status": 200,
+    "response": {
+      "id": 24,
+      "number": "CASE-2026-000019",
+      "kind": "DISPUTE",
+      "status": "DECIDED",
+      "category": "NON_PAYMENT",
+      "incident_date": "2026-10-01",
+      "amount_involved": "53200.00",
+      "summary": "I finished the showroom shelving on time and shared photos. The client has not paid the agreed final amount and stopped answering after the handover.",
+      "complainant_name": "Neha Kapadia",
+      "respondent_name": "Dinesh Mehta",
+      "outcome": "FAVOUR_COMPLAINANT",
+      "outcome_reason": "Work delivered as agreed; the final payment is owed.",
+      "decided_at": "2026-10-04T21:18:35.505335+05:30",
+      "created_at": "2026-10-04T21:18:35.235018+05:30"
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "File a protection claim",
+    "explain": "Insured and Insured+ members only. multipart/form-data with the payment proof. For fraud above ₹10,000 a cyber crime acknowledgement number (from cybercrime.gov.in or 1930) is required. Every rule failure answers 400 with a plain message, like this one.",
+    "who": "Insured client (Kavita)",
+    "method": "POST",
+    "path": "/api/claims/",
+    "body": {
+      "category": "ADVANCE_FEE_FRAUD",
+      "incident_date": "2026-08-20",
+      "amount_involved": "15000",
+      "summary": "Paid an advance, no work done.",
+      "application_id": "",
+      "respondent_id": 40697,
+      "transaction_ref": "UPI-1",
+      "payment_proof": "<file: upi.pdf>"
+    },
+    "multipart": true,
+    "status": 400,
+    "response": {
+      "detail": "The loss must relate to a project or application on this platform."
+    },
+    "total_items": null
+  },
+  {
+    "section": "14. Disputes, scam reports and protection claims",
+    "title": "Turn a scam report into a claim",
+    "explain": "From your own SCAM or DISPUTE case: copies the details and adds the payment proof. Refused here because this case already has a claim.",
+    "who": "Insured client (Kavita)",
+    "method": "POST",
+    "path": "/api/cases/22/claim/",
+    "body": {
+      "amount_involved": "40000",
+      "transaction_ref": "UPI-2",
+      "payment_proof": "<file: upi2.pdf>"
+    },
+    "multipart": true,
+    "status": 400,
+    "response": {
+      "detail": "A claim was already started from this case."
+    },
+    "total_items": null
+  },
+  {
+    "section": "13. Staying signed in and signing out",
+    "title": "Refresh the session",
+    "explain": "The access cookie lasts a few minutes. When any call answers 401, call this once and retry the original call. If refresh also answers 401, send the user to sign in.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/auth/refresh/",
+    "body": null,
+    "multipart": false,
+    "status": 204,
+    "response": null,
+    "total_items": null
+  },
+  {
+    "section": "13. Staying signed in and signing out",
+    "title": "Sign out",
+    "explain": "Clears both cookies.",
+    "who": "New user (Asha)",
+    "method": "POST",
+    "path": "/api/auth/logout/",
+    "body": null,
+    "multipart": false,
+    "status": 204,
+    "response": null,
+    "total_items": null
+  },
+  {
+    "section": "13. Staying signed in and signing out",
+    "title": "After signing out",
+    "explain": "Every protected call answers 401.",
+    "who": "New user (Asha)",
+    "method": "GET",
+    "path": "/api/auth/me/",
+    "body": null,
+    "multipart": false,
+    "status": 401,
+    "response": {
+      "detail": "Authentication credentials were not provided."
+    },
+    "total_items": null
+  }
+]

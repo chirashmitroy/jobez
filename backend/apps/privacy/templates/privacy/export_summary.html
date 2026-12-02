@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your data from JobEz</title>
+<style>body { font-family: sans-serif; max-width: 900px; margin: 24px auto; } td, th { border: 1px solid #ccc; padding: 4px; text-align: left; }</style>
+</head>
+<body>
+<h1>Your data</h1>
+<p>Each category below is also included as a JSON file in this archive.</p>
+<table>
+<tr><th>Category</th><th>Purpose</th><th>Legal basis</th><th>Retention rule</th><th>File</th></tr>
+{% for entry in registry %}
+<tr><td>{{ entry.category }}</td><td>{{ entry.purpose }}</td><td>{{ entry.legal_basis }}</td><td>{{ entry.retention }}</td><td>{{ entry.category }}.json</td></tr>
+{% endfor %}
+</table>
+{% if data.billing.workez_workspaces %}
+<h2>Your Work-Ez workspaces</h2>
+<p>Work-Ez keeps your workspace data separately. Download each workspace's full export from Work-Ez:</p>
+<ul>
+{% for workspace in data.billing.workez_workspaces %}
+<li><a href="{{ workspace.export_url }}">{{ workspace.export_url }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}
+</body>
+</html>

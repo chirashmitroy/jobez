@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Sandbox{% endblock %} · FMC sandbox</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1d2433; }
+.banner { background: #c62828; color: #fff; padding: 10px 16px; font-weight: 700; text-align: center; }
+main { max-width: 880px; margin: 24px auto; padding: 0 16px; }
+.card { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eceff3; vertical-align: top; }
+button { padding: 8px 14px; border-radius: 6px; border: 1px solid #8a94a6; background: #fff; cursor: pointer; }
+button.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+button.danger { background: #c62828; color: #fff; border-color: #c62828; }
+input, select { padding: 6px 8px; border: 1px solid #c3c9d4; border-radius: 6px; }
+.muted { color: #69748a; font-size: 13px; }
+a { color: #1d4ed8; }
+</style>
+</head>
+<body>
+<div class="banner">SANDBOX — no real money or data</div>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

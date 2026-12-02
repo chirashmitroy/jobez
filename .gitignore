@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.sqlite3
+
+# Django runtime artifacts (seed_demo regenerates these)
+backend/media/
+backend/staticfiles/
+backend/.env
+dump.rdb
+celerybeat-schedule
+
+# Node
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated at first run
+backend/.jwt-keys/

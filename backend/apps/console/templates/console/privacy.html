@@ -1,0 +1,10 @@
+{% extends "console/table.html" %}
+{% block above %}
+<p>{% for section in sections %}<a href="{% url 'admin:console_privacy' section %}">{{ section }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+{% if weekly %}
+<h2>Profile views without a case, per staff member per week</h2>
+<table class="console-table"><tr><th>Staff</th><th>Week</th><th>Views</th></tr>
+{% for row in weekly %}<tr><td>{{ row.account__email }}</td><td>{{ row.week|date:"d M Y" }}</td><td>{{ row.views }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

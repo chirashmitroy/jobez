@@ -1,0 +1,11 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if setup %}
+<p>Two-factor sign-in is required for every console account. Add this key to your authenticator app, then enter the 6-digit code.</p>
+<p>Setup link: <code>{{ config_url }}</code></p>
+{% else %}
+<p>Enter the 6-digit code from your authenticator app.</p>
+{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Verify</button></form>
+{% endblock %}

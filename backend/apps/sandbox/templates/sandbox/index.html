@@ -1,0 +1,21 @@
+{% extends "sandbox/base.html" %}
+{% block title %}Index{% endblock %}
+{% block content %}
+<h1>Sandbox</h1>
+<div class="card">
+<ul>
+<li><a href="/sandbox/payments/">Payments, refunds and webhook deliveries</a></li>
+<li><a href="/sandbox/payouts/">Payouts</a></li>
+<li><a href="/sandbox/sms/">SMS inbox</a></li>
+<li><a href="/sandbox/captcha/">Captcha widget</a></li>
+</ul>
+<p class="muted">Checkout, DigiLocker, KYC and assessment pages open from the app's own redirects.</p>
+</div>
+<div class="card">
+<h2>Webhook secrets</h2>
+<table>{% for name, value in secrets %}<tr><td>{{ name }}</td><td><code>{{ value }}</code></td></tr>{% endfor %}</table>
+</div>
+<form method="post" action="/sandbox/reset/" class="card">{% csrf_token %}
+<button class="danger" type="submit">Reset sandbox data</button>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "sandbox/base.html" %}
+{% block title %}DigiLocker{% endblock %}
+{% block content %}
+<div class="card">
+<h1>DigiLocker (sandbox)</h1>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="redirect_uri" value="{{ redirect_uri }}">
+<input type="hidden" name="state" value="{{ state }}">
+<input type="hidden" name="holder" value="{{ holder }}">
+{% if step == "mobile" %}
+<input type="hidden" name="step" value="otp">
+<p><label>Mobile number <input name="mobile" value="9800000000"></label></p>
+<p><label>OTP (any 6 digits) <input name="otp" value="123456"></label></p>
+<button class="primary">Continue</button>
+{% else %}
+<p>Share these issued documents with JobEz?</p>
+{% for document in documents %}
+<p><label><input type="checkbox" name="doc_ids" value="{{ document.doc_id }}" checked> {{ document.title }} — {{ document.issuer }} ({{ document.year }}) · holder {{ document.holder_name }}</label></p>
+{% endfor %}
+<button class="primary" name="decision" value="allow">Allow</button>
+<button class="danger" name="decision" value="deny">Deny</button>
+{% endif %}
+</form>
+</div>
+{% endblock %}

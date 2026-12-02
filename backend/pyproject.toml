@@ -1,0 +1,29 @@
+[project]
+name = "fmc"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+"config/settings/*.py" = ["F401", "F403", "F405"]
+"config/settings/dev.py" = ["F401", "F403", "F405", "S105", "E402"]
+"config/settings/test.py" = ["F401", "F403", "F405", "S105"]
+"config/asgi.py" = ["E402"]
+"apps/sandbox/demo/*.py" = ["S311"]
+"**/tests/*.py" = ["S101", "S105", "S106", "S603", "S607"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "--reuse-db -q"
+markers = ["slow: seeds large demo data sets"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "config/settings/test.py", "apps/sandbox/demo"]

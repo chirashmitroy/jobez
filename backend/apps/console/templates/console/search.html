@@ -1,0 +1,4 @@
+{% extends "console/table.html" %}
+{% block above %}
+<form method="get"><input type="search" name="q" value="{{ query }}" placeholder="Name, email, phone, GSTIN or id" maxlength="100"> <button type="submit">Search</button></form>
+{% endblock %}

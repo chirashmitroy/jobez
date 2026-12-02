@@ -1,0 +1,15 @@
+{% extends "console/base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% block above %}{% endblock %}
+<table class="console-table">
+  <thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>{% for cell in row.cells %}<td>{% if cell.url %}<a href="{{ cell.url }}">{{ cell.text }}</a>{% else %}{{ cell|default_if_none:"" }}{% endif %}</td>{% endfor %}</tr>
+  {% empty %}
+    <tr><td colspan="{{ columns|length }}">Nothing to show.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

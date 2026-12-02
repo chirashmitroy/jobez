@@ -1,0 +1,11 @@
+{% extends "console/base.html" %}
+{% block content %}
+<h1>{{ profile.full_name }} (#{{ profile.pk }})</h1>
+<table class="console-table">
+<tr><th>Email</th><td>{{ profile.account.email }}</td></tr>
+<tr><th>Standing</th><td>{{ profile.standing }}</td></tr>
+<tr><th>KYC</th><td>{{ profile.kyc_status }}</td></tr>
+<tr><th>Plan active</th><td>{{ plan.active }}</td></tr>
+<tr><th>Messages sent</th><td>{{ messages_sent }}</td></tr>
+</table>
+{% endblock %}

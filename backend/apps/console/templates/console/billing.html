@@ -1,0 +1,6 @@
+{% extends "console/table.html" %}
+{% block above %}
+{% if payouts_paused %}<div class="console-banner">Payouts are paused (PAYOUTS_PAUSED). Approved payouts are not being sent.</div>{% endif %}
+<p>Guarantee reserve balance: ₹{{ reserve }}</p>
+<p>{% for section in sections %}<a href="{% url 'admin:console_billing' section %}">{{ section }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+{% endblock %}

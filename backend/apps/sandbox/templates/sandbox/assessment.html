@@ -1,0 +1,20 @@
+{% extends "sandbox/base.html" %}
+{% block title %}Assessment{% endblock %}
+{% block content %}
+<div class="card">
+<h1>{{ test.skill|default:"Skill" }} assessment</h1>
+<p>Time limit: {{ minutes }} minutes · Pass mark {{ pass_mark }} · Tab switches: {{ test.violations }}</p>
+{% if test.status == "invited" %}
+<form method="post">{% csrf_token %}<button name="action" value="tab_switch">Simulate tab switch</button></form>
+<form method="post">{% csrf_token %}
+{% for index, question in questions %}
+<p><strong>{{ forloop.counter }}. {{ question.0 }}</strong><br>
+{% for option in question.1 %}<label><input type="radio" name="q{{ index }}" value="{{ forloop.counter0 }}"> {{ option }}</label><br>{% endfor %}</p>
+{% endfor %}
+<button class="primary" name="action" value="submit">Submit</button>
+</form>
+{% else %}
+<p>Result: {{ test.score }} ({{ test.status }}). The result was sent to the app.</p>
+{% endif %}
+</div>
+{% endblock %}
